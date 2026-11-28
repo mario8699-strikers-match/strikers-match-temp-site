@@ -59,41 +59,57 @@ export default function FighterDetailPage() {
   const [sendSuccess, setSendSuccess] = useState(false);
 
   useEffect(() => {
-    Promise.all([
-      fighterService.getById(id),
-      authService.getSession(),
-    ]).then(([{ data: fighterData }, { data: sessionData }]) => {
-      const p = sessionData?.profile ?? null;
-      setProfile(p);
+    let cancelled = false;
 
-      const f = fighterData as FighterDetail;
+    fighterService.getById(id)
+      .then(({ data: fighterData }) => {
+        if (cancelled) return;
+        const f = fighterData as FighterDetail | null;
 
-      // Block access if fighter is hidden
-      if (f?.is_hidden) {
-        setFighter(null);
-        setLoading(false);
-        return;
-      }
+        // public_fighters already excludes hidden profiles, but keep this guard for safety.
+        if (!f || f.is_hidden) {
+          setFighter(null);
+          return;
+        }
 
-      setFighter(f);
-      setLoading(false);
-      if (f?.id) {
+        setFighter(f);
+        if (f.slug && id !== f.slug) {
+          window.history.replaceState(null, '', `${fighterPublicPath(f)}${window.location.search}${window.location.hash}`);
+        }
+
         fighterFollowService.getFollowerCounts([f.id]).then(({ data }) => {
-          setFollowerCount(data?.[f.id] ?? 0);
+          if (!cancelled) setFollowerCount(data?.[f.id] ?? 0);
         });
-      }
-      if (f?.slug && id !== f.slug) {
-        window.history.replaceState(null, '', `${fighterPublicPath(f)}${window.location.search}${window.location.hash}`);
-      }
+      })
+      .catch(() => {
+        if (!cancelled) setFighter(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
 
-      if (p && canCreateEvent(p.role)) {
-        eventService.getByPromoter(p.id).then(({ data: events }) => setMyEvents(events ?? []));
-      }
-      if (p && f?.id && p.id !== f.profile_id) {
-        fighterFollowService.isFollowing(p.id, f.id).then(({ data }) => setIsFollowing(!!data));
-      }
-    });
+    // A public fighter profile must never depend on the viewer's auth session loading.
+    authService.getSession()
+      .then(({ data: sessionData }) => {
+        if (!cancelled) setProfile(sessionData?.profile ?? null);
+      })
+      .catch(() => {
+        if (!cancelled) setProfile(null);
+      });
+
+    return () => { cancelled = true; };
   }, [id]);
+
+  useEffect(() => {
+    if (!profile) return;
+
+    if (canCreateEvent(profile.role)) {
+      eventService.getByPromoter(profile.id).then(({ data: events }) => setMyEvents(events ?? []));
+    }
+    if (fighter?.id && profile.id !== fighter.profile_id) {
+      fighterFollowService.isFollowing(profile.id, fighter.id).then(({ data }) => setIsFollowing(!!data));
+    }
+  }, [fighter?.id, fighter?.profile_id, profile]);
 
   // Compute prev/next neighbors from the visible (non-hidden) fighters list.
   useEffect(() => {

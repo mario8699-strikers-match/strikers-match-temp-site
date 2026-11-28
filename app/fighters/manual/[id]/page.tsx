@@ -35,23 +35,39 @@ export default function ManualFighterDetailPage() {
   const [sendSuccess, setSendSuccess] = useState(false);
 
   useEffect(() => {
-    Promise.all([
-      manualFighterService.getById(id),
-      authService.getSession(),
-    ]).then(([{ data: fighterData }, { data: sessionData }]) => {
-      const p = sessionData?.profile ?? null;
-      setProfile(p);
-      setFighter(fighterData);
-      setLoading(false);
-      if (fighterData?.slug && id !== fighterData.slug) {
-        window.history.replaceState(null, '', `${manualFighterPublicPath(fighterData)}${window.location.search}${window.location.hash}`);
-      }
+    let cancelled = false;
 
-      if (p && canCreateEvent(p.role)) {
-        eventService.getByPromoter(p.id).then(({ data: events }) => setMyEvents(events ?? []));
-      }
-    });
+    manualFighterService.getById(id)
+      .then(({ data: fighterData }) => {
+        if (cancelled) return;
+        setFighter(fighterData);
+        if (fighterData?.slug && id !== fighterData.slug) {
+          window.history.replaceState(null, '', `${manualFighterPublicPath(fighterData)}${window.location.search}${window.location.hash}`);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setFighter(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    // Public roster profiles render independently from the viewer's auth session.
+    authService.getSession()
+      .then(({ data: sessionData }) => {
+        if (!cancelled) setProfile(sessionData?.profile ?? null);
+      })
+      .catch(() => {
+        if (!cancelled) setProfile(null);
+      });
+
+    return () => { cancelled = true; };
   }, [id]);
+
+  useEffect(() => {
+    if (!profile || !canCreateEvent(profile.role)) return;
+    eventService.getByPromoter(profile.id).then(({ data: events }) => setMyEvents(events ?? []));
+  }, [profile]);
 
   const handleSendRequest = async () => {
     if (!profile || !fighter || !modalEventId) return;
