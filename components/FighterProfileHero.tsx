@@ -105,7 +105,7 @@ export function FighterProfileHero({
     <section className="overflow-hidden border border-zinc-200 bg-white shadow-[0_18px_60px_rgba(0,0,0,0.08)]">
       <div className="h-1.5 bg-[#C0001E]" />
       <div className="grid md:grid-cols-[minmax(260px,0.8fr)_minmax(0,1.2fr)]">
-        <div className="relative aspect-[4/5] min-h-[360px] overflow-hidden bg-zinc-950 md:aspect-auto md:min-h-[560px]">
+        <div className="relative aspect-[4/5] w-full self-start overflow-hidden bg-zinc-950">
           {photoUrl ? (
             <Image
               src={photoUrl}
@@ -113,10 +113,10 @@ export function FighterProfileHero({
               fill
               priority
               sizes="(max-width: 767px) 100vw, 42vw"
-              className="object-cover object-top"
+              className="object-contain object-center"
             />
           ) : (
-            <div className="flex h-full min-h-[360px] flex-col items-center justify-center bg-[radial-gradient(circle_at_top,#343434_0%,#101010_58%,#050505_100%)] px-6 text-center md:min-h-[560px]">
+            <div className="flex h-full flex-col items-center justify-center bg-[radial-gradient(circle_at_top,#343434_0%,#101010_58%,#050505_100%)] px-6 text-center">
               <span className="font-display text-8xl font-black uppercase tracking-[-0.06em] text-white/20">
                 {initials(fullName) || 'SM'}
               </span>

@@ -69,6 +69,7 @@
       "professionalRecord": "Récord profesional",
       "amateurRecord": "Récord amateur",
       "recordOrder": "Victorias · Derrotas · Empates",
+      "recordSelector": "Ver récord por disciplina",
       "notSpecified": "No especificado",
       "highlights": "Bio y logros",
       "openInstagram": "Abrir el Instagram de {{name}}"

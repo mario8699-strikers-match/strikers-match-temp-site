@@ -69,6 +69,7 @@
       "professionalRecord": "Professional record",
       "amateurRecord": "Amateur record",
       "recordOrder": "Wins · Losses · Draws",
+      "recordSelector": "View record by discipline",
       "notSpecified": "Not specified",
       "highlights": "Bio & accomplishments",
       "openInstagram": "Open {{name}}'s Instagram"
