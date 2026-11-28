@@ -61,7 +61,7 @@ export async function redirectAfterAuth(profile: Profile | null, nextPath?: stri
     return;
   }
   if (role === 'spectator') {
-    window.location.href = '/spectator/dashboard';
+    window.location.href = '/following';
     return;
   }
   if (role === 'fighter') {

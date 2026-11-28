@@ -46,6 +46,7 @@ export default function FighterDetailPage() {
   const [myEvents, setMyEvents] = useState<Event[]>([]);
   const [neighbors, setNeighbors] = useState<{ prev: Neighbor | null; next: Neighbor | null }>({ prev: null, next: null });
   const [isFollowing, setIsFollowing] = useState(false);
+  const [followerCount, setFollowerCount] = useState(0);
   const [followSaving, setFollowSaving] = useState(false);
   const [followError, setFollowError] = useState<string | null>(null);
 
@@ -76,6 +77,11 @@ export default function FighterDetailPage() {
 
       setFighter(f);
       setLoading(false);
+      if (f?.id) {
+        fighterFollowService.getFollowerCounts([f.id]).then(({ data }) => {
+          setFollowerCount(data?.[f.id] ?? 0);
+        });
+      }
       if (f?.slug && id !== f.slug) {
         window.history.replaceState(null, '', `${fighterPublicPath(f)}${window.location.search}${window.location.hash}`);
       }
@@ -83,7 +89,7 @@ export default function FighterDetailPage() {
       if (p && canCreateEvent(p.role)) {
         eventService.getByPromoter(p.id).then(({ data: events }) => setMyEvents(events ?? []));
       }
-      if (p?.role === 'spectator' && f?.id) {
+      if (p && f?.id && p.id !== f.profile_id) {
         fighterFollowService.isFollowing(p.id, f.id).then(({ data }) => setIsFollowing(!!data));
       }
     });
@@ -139,10 +145,11 @@ export default function FighterDetailPage() {
   };
 
   const handleToggleFollow = async () => {
-    if (!profile || !fighter || profile.role !== 'spectator') return;
+    if (!profile || !fighter || profile.id === fighter.profile_id) return;
     setFollowSaving(true);
     setFollowError(null);
-    const { error } = isFollowing
+    const wasFollowing = isFollowing;
+    const { error } = wasFollowing
       ? await fighterFollowService.unfollow(profile.id, fighter.id)
       : await fighterFollowService.follow(profile.id, fighter.id);
     setFollowSaving(false);
@@ -150,7 +157,8 @@ export default function FighterDetailPage() {
       setFollowError(t('spectator.followError'));
       return;
     }
-    setIsFollowing((value) => !value);
+    setIsFollowing(!wasFollowing);
+    setFollowerCount((count) => Math.max(0, count + (wasFollowing ? -1 : 1)));
   };
 
   if (loading) return <div className="min-h-screen bg-white flex items-center justify-center"><p className="text-sm" style={{ color:'#9A9A9A' }}>{tFighters('fighters.manualProfile.loading')}</p></div>;
@@ -202,6 +210,7 @@ export default function FighterDetailPage() {
           draws={fighter.record_draws}
           experienceLevel={fighter.experience_level}
           verified={fighter.verified}
+          followerCount={followerCount}
         />
         {Boolean(fighter.media_links?.length) && (
           <div className="mt-6">
@@ -210,7 +219,7 @@ export default function FighterDetailPage() {
         )}
 
         {/* CTA */}
-        {profile?.role === 'spectator' && (
+        {profile && profile.id !== fighter.profile_id && (
           <div className="mb-6 mt-6 border border-zinc-200 p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>

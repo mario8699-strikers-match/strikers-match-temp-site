@@ -29,7 +29,7 @@ const NAV_LINKS: { href: string; key: ActivePage }[] = [
 function profileLink(role: string): { labelKey: string; href: string }[] {
   switch (role) {
     case 'fighter':  return [{ labelKey: 'nav.myProfile', href: '/fighter/profile' }, { labelKey: 'nav.myFights', href: '/fighter/matches' }];
-    case 'spectator': return [{ labelKey: 'nav.myDashboard', href: '/spectator/dashboard' }, { labelKey: 'nav.myProfile', href: '/profile' }];
+    case 'spectator': return [{ labelKey: 'nav.following', href: '/following' }, { labelKey: 'nav.myProfile', href: '/profile' }];
     case 'promoter': return [{ labelKey: 'nav.myDashboard', href: '/promoter/dashboard' }, { labelKey: 'nav.analytics', href: '/promoter/analytics' }, { labelKey: 'nav.myProfile', href: '/profile' }];
     case 'manager':  return [{ labelKey: 'nav.myDashboard', href: '/manager/dashboard' }, { labelKey: 'nav.analytics', href: '/promoter/analytics' }, { labelKey: 'nav.myProfile', href: '/manager/profile' }];
     case 'sponsor':  return [{ labelKey: 'nav.myDashboard', href: '/sponsor/dashboard' }, { labelKey: 'nav.myProfile', href: '/profile' }];
@@ -128,6 +128,9 @@ export function Navbar({ activePage }: NavbarProps) {
     ? t(`promoters:promoters.team.roles.${promoterTeamRole}.label`)
     : profile?.role;
   const userLinks = profile ? profileLink(profile.role) : [];
+  if (profile && !userLinks.some((link) => link.href === '/following')) {
+    userLinks.push({ labelKey: 'nav.following', href: '/following' });
+  }
   if (
     profile
     && hasPromoterTeamDashboard

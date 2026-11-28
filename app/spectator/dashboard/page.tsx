@@ -50,15 +50,11 @@ export default function SpectatorDashboardPage() {
       const { data: sessionData } = await authService.getSession();
       const currentProfile = sessionData?.profile ?? null;
       if (!currentProfile) {
-        window.location.href = `/login?next=${encodeURIComponent('/spectator/dashboard')}`;
-        return;
-      }
-      if (currentProfile.role !== 'spectator' && currentProfile.role !== 'admin') {
-        window.location.href = '/';
+        window.location.href = `/login?next=${encodeURIComponent('/following')}`;
         return;
       }
 
-      const { data, error: followError } = await fighterFollowService.listForSpectator(currentProfile.id);
+      const { data, error: followError } = await fighterFollowService.listForProfile(currentProfile.id);
       if (cancelled) return;
       setProfile(currentProfile);
       setFollows(data ?? []);

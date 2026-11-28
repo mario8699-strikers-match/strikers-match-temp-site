@@ -23,7 +23,7 @@ export const fighterFollowService = {
     }
   },
 
-  async listForSpectator(spectatorProfileId: string): Promise<ServiceResponse<FighterFollowWithFighter[]>> {
+  async listForProfile(profileId: string): Promise<ServiceResponse<FighterFollowWithFighter[]>> {
     try {
       const { data, error } = await supabase
         .from('fighter_follows')
@@ -42,7 +42,7 @@ export const fighterFollowService = {
             )
           )
         `)
-        .eq('spectator_profile_id', spectatorProfileId)
+        .eq('spectator_profile_id', profileId)
         .order('created_at', { ascending: false });
 
       if (error) return { data: null, error: error.message };
@@ -52,12 +52,12 @@ export const fighterFollowService = {
     }
   },
 
-  async isFollowing(spectatorProfileId: string, fighterId: string): Promise<ServiceResponse<boolean>> {
+  async isFollowing(profileId: string, fighterId: string): Promise<ServiceResponse<boolean>> {
     try {
       const { data, error } = await supabase
         .from('fighter_follows')
         .select('id')
-        .eq('spectator_profile_id', spectatorProfileId)
+        .eq('spectator_profile_id', profileId)
         .eq('fighter_id', fighterId)
         .maybeSingle();
 
@@ -68,13 +68,13 @@ export const fighterFollowService = {
     }
   },
 
-  async follow(spectatorProfileId: string, fighterId: string): Promise<ServiceResponse<null>> {
+  async follow(profileId: string, fighterId: string): Promise<ServiceResponse<null>> {
     try {
       const { error } = await supabase
         .from('fighter_follows')
         .upsert(
           {
-            spectator_profile_id: spectatorProfileId,
+            spectator_profile_id: profileId,
             fighter_id: fighterId,
           },
           { onConflict: 'spectator_profile_id,fighter_id' }
@@ -87,12 +87,12 @@ export const fighterFollowService = {
     }
   },
 
-  async unfollow(spectatorProfileId: string, fighterId: string): Promise<ServiceResponse<null>> {
+  async unfollow(profileId: string, fighterId: string): Promise<ServiceResponse<null>> {
     try {
       const { error } = await supabase
         .from('fighter_follows')
         .delete()
-        .eq('spectator_profile_id', spectatorProfileId)
+        .eq('spectator_profile_id', profileId)
         .eq('fighter_id', fighterId);
 
       if (error) return { data: null, error: error.message };

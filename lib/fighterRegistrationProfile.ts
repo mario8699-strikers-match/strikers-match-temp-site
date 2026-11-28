@@ -1,4 +1,5 @@
 import { isValidSocialMediaIdentifier } from '@/lib/socialMedia';
+import { normalizeDisciplineList } from '@/lib/disciplines';
 import type { Fighter, ManualFighter, Profile } from '@/types';
 
 export const FIGHTER_REGISTRATION_PROFILE_FIELDS = [
@@ -19,6 +20,13 @@ function hasFirstAndLastName(value?: string | null) {
   return (value?.trim().split(/\s+/u).filter(Boolean).length ?? 0) >= 2;
 }
 
+function primaryDisciplineDoesNotRequireWeightClass(
+  disciplines: Array<string | null | undefined> | null | undefined,
+  fallback?: string | null,
+) {
+  return normalizeDisciplineList(disciplines, fallback)[0]?.toLocaleLowerCase() === 'low kick';
+}
+
 export function getMissingFighterRegistrationProfileFields(
   fighter: Pick<
     Fighter,
@@ -37,7 +45,12 @@ export function getMissingFighterRegistrationProfileFields(
     missing.push('instagram');
   }
   if (!fighter.disciplines?.some((discipline) => discipline?.trim())) missing.push('discipline');
-  if (!fighter.weight_class?.trim()) missing.push('weight');
+  if (
+    !fighter.weight_class?.trim()
+    && !primaryDisciplineDoesNotRequireWeightClass(fighter.disciplines)
+  ) {
+    missing.push('weight');
+  }
   if (!fighter.gym_name?.trim()) missing.push('team');
 
   return missing;
@@ -73,7 +86,12 @@ export function getMissingManualFighterProfileFields(
   ) {
     missing.push('discipline');
   }
-  if (!fighter.weight_class?.trim()) missing.push('weight');
+  if (
+    !fighter.weight_class?.trim()
+    && !primaryDisciplineDoesNotRequireWeightClass(fighter.disciplines, fighter.discipline)
+  ) {
+    missing.push('weight');
+  }
   if (!fighter.gym_name?.trim()) missing.push('team');
 
   return missing;

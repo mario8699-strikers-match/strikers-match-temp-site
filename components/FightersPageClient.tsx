@@ -24,6 +24,7 @@ import {
 } from 'react-icons/gi';
 import { MdSportsMartialArts, MdSportsMma } from 'react-icons/md';
 import { fighterService } from '@/services/fighterService';
+import { fighterFollowService } from '@/services/fighterFollowService';
 import { manualFighterService } from '@/services/manualFighterService';
 import { supabase } from '@/lib/supabaseClient';
 import { Navbar } from '@/components/Navbar';
@@ -60,6 +61,7 @@ export function FightersPageClient({ initialEntries }: FightersPageClientProps) 
   const searchParams = useSearchParams();
 
   const [entries, setEntries] = useState<FighterDirectoryEntry[]>(initialEntries);
+  const [followerCounts, setFollowerCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState<'all' | 'available'>('all');
   const [competitionLevel, setCompetitionLevel] = useState<'pro' | 'amateur' | 'all'>('pro');
@@ -97,6 +99,9 @@ export function FightersPageClient({ initialEntries }: FightersPageClientProps) 
         return db - da;
       });
       setEntries(combined);
+      const registeredIds = registered.map((entry) => entry.data.id);
+      const { data: counts } = await fighterFollowService.getFollowerCounts(registeredIds);
+      setFollowerCounts(counts ?? {});
     } finally {
       setLoading(false);
     }
@@ -414,6 +419,7 @@ export function FightersPageClient({ initialEntries }: FightersPageClientProps) 
               const location = [countryName, city].filter(Boolean).join(', ');
               const instagram = isManual ? entry.data.instagram : entry.data.profiles?.instagram;
               const instagramHandle = instagram ? getSocialMediaDisplayValue(instagram) : '';
+              const followerCount = isManual ? null : (followerCounts[entry.data.id] ?? 0);
               const gymName = entry.data.gym_name;
               const localizedWeightClass = weightClassKey
                 ? t(`events:events.weightClasses.${weightClassKey}`, { defaultValue: weightClass ?? '' })
@@ -475,6 +481,15 @@ export function FightersPageClient({ initialEntries }: FightersPageClientProps) 
                           <p className="mt-2 inline-flex items-center gap-2 text-sm font-bold text-zinc-200" aria-label={`Instagram ${instagramHandle}`}>
                             <InstagramMark />
                             <span>{instagramHandle}</span>
+                          </p>
+                        )}
+                        {followerCount != null && (
+                          <p className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-zinc-400">
+                            <FollowerMark />
+                            <span>
+                              {followerCount.toLocaleString(i18n.resolvedLanguage)}{' '}
+                              {t(followerCount === 1 ? 'fighters.follower' : 'fighters.followers')}
+                            </span>
                           </p>
                         )}
                       </div>
@@ -591,6 +606,16 @@ function InstagramMark() {
       <rect x="3" y="3" width="18" height="18" rx="5" />
       <circle cx="12" cy="12" r="4" />
       <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function FollowerMark() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4 text-zinc-500">
+      <circle cx="9" cy="8" r="3.25" />
+      <path d="M3.75 19c.35-3.25 2.1-5 5.25-5s4.9 1.75 5.25 5" />
+      <path d="M16 8.25h4.5M18.25 6v4.5" />
     </svg>
   );
 }

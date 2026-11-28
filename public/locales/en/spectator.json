@@ -1,7 +1,7 @@
 {
   "spectator": {
     "loading": "Loading...",
-    "eyebrow": "Spectator account",
+    "eyebrow": "Athlete following",
     "title": "My athletes",
     "subtitle": "Follow fighters, review their record, and keep track of their progress inside Strikers Match.",
     "findFighters": "Find athletes",
@@ -32,7 +32,7 @@
     "unavailable": "Unavailable",
     "unfollow": "Unfollow",
     "viewProfile": "View profile",
-    "createAccount": "Create a spectator account",
+    "createAccount": "Create an account",
     "createAccountTail": "to follow athletes, or",
     "signIn": "sign in",
     "followError": "The follow status could not be updated.",
@@ -52,7 +52,7 @@
     },
     "followCard": {
       "eyebrow": "Following",
-      "body": "Follow this athlete to see them in your spectator dashboard.",
+      "body": "Follow this athlete to add them to your followed athletes.",
       "follow": "Follow athlete",
       "following": "Following",
       "saving": "Saving..."

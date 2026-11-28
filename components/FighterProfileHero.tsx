@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { DisciplineRecordSummary } from '@/components/DisciplineRecordSummary';
 import { countryFlagEmoji, getCountryName } from '@/lib/countries';
 import { getSocialMediaDisplayValue, getSocialMediaHref } from '@/lib/socialMedia';
-import { disciplineI18nKey } from '@/lib/disciplines';
+import { disciplineI18nKey, normalizeDiscipline } from '@/lib/disciplines';
 import { fighterWeightClassI18nKey } from '@/lib/fighterDisplay';
 import { compactFighterBio } from '@/lib/fighterProfile';
 import type { FighterDisciplineRecord } from '@/types';
@@ -29,6 +29,7 @@ interface FighterProfileHeroProps {
   experienceLevel?: 'amateur' | 'pro' | null;
   verified?: boolean;
   roster?: boolean;
+  followerCount?: number;
 }
 
 function initials(name: string) {
@@ -60,6 +61,7 @@ export function FighterProfileHero({
   experienceLevel = 'amateur',
   verified = false,
   roster = false,
+  followerCount,
 }: FighterProfileHeroProps) {
   const { t, i18n } = useTranslation(['fighters', 'events']);
   const language = i18n.resolvedLanguage || i18n.language;
@@ -82,11 +84,21 @@ export function FighterProfileHero({
     : weight;
   const publicBio = compactFighterBio(bio);
 
+  const weightIsOptionalAndEmpty = normalizeDiscipline(primaryDiscipline)?.toLocaleLowerCase() === 'low kick'
+    && !localizedWeight;
   const facts = [
     { label: t('fighters.profile.primarySport'), value: localizedDiscipline },
-    { label: t('fighters.profile.weight'), value: localizedWeight },
+    ...(!weightIsOptionalAndEmpty
+      ? [{ label: t('fighters.profile.weight'), value: localizedWeight }]
+      : []),
     { label: t('fighters.profile.country'), value: countryName ? `${flag ? `${flag} ` : ''}${countryName}` : null },
     { label: t('fighters.profile.team'), value: team },
+    ...(followerCount == null
+      ? []
+      : [{
+          label: t(followerCount === 1 ? 'fighters.follower' : 'fighters.followers'),
+          value: followerCount.toLocaleString(language),
+        }]),
   ];
 
   return (

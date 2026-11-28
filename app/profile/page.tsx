@@ -215,7 +215,7 @@ export default function ProfilePage() {
               )}
               {profile!.role === 'spectator' && (
                 <Link
-                  href="/spectator/dashboard"
+                  href="/following"
                   className="px-4 py-2 text-sm font-bold uppercase tracking-widest text-white transition-colors"
                   style={{ background: '#C0001E' }}
                 >
