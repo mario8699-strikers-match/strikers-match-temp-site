@@ -805,6 +805,7 @@ export default function FighterProfilePage() {
               <label className="block text-xs font-bold tracking-widest uppercase mb-1" style={{ color:'#5A5A5A' }}>{t('fighters.accountProfile.gym')} <span className="text-[#C0001E]" aria-hidden="true">*</span></label>
               <input type="text" value={gymName} onChange={e => setGymName(e.target.value)} placeholder={t('fighters.accountProfile.gymPlaceholder')}
                 className="w-full border border-zinc-300 px-3 py-2 text-zinc-900 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-900" />
+              <p className="mt-1 text-xs text-zinc-400">{t('fighters.accountProfile.gymLatinHelp')}</p>
             </div>
 
             {/* Physical stats */}

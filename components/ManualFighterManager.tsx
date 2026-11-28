@@ -750,6 +750,7 @@ export function ManualFighterManager({
               <label className="block text-xs font-bold tracking-widest uppercase mb-1" style={{ color: '#5A5A5A' }}>{t('fighters.rosterManager.fields.gym')}</label>
               <input type="text" value={gym} onChange={(e) => setGym(e.target.value)} placeholder={t('fighters.rosterManager.fields.gym')}
                 className="w-full border border-zinc-300 px-3 py-2 text-zinc-900 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-900" />
+              <p className="mt-1 text-xs text-zinc-400">{t('fighters.rosterManager.gymLatinHelp')}</p>
             </div>
             <div>
               <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-zinc-600">{t('fighters.rosterManager.fields.publicInstagram')}</label>
@@ -1003,6 +1004,7 @@ export function ManualFighterManager({
                       label={t('fighters.rosterManager.fields.gym')}
                       value={requiredProfileDraft.gymName}
                       onChange={(value) => setRequiredProfileDraft((current) => current ? { ...current, gymName: value } : current)}
+                      help={t('fighters.rosterManager.gymLatinHelp')}
                     />
                     <label>
                       <span className="mb-1 block text-xs text-zinc-500">{t('fighters.rosterManager.fields.division')}</span>
@@ -1106,6 +1108,6 @@ export function ManualFighterManager({
   );
 }
 
-function RosterInput({ label, value, onChange, type = 'text' }: { label: string; value: string; onChange: (value: string) => void; type?: string }) {
-  return <label><span className="mb-1 block text-xs text-zinc-500">{label}</span><input type={type} min={type === 'number' ? 0 : undefined} step={type === 'number' ? '0.1' : undefined} value={value} onChange={(event) => onChange(event.target.value)} className="w-full border border-zinc-300 px-3 py-2 text-sm" /></label>;
+function RosterInput({ label, value, onChange, type = 'text', help }: { label: string; value: string; onChange: (value: string) => void; type?: string; help?: string }) {
+  return <label><span className="mb-1 block text-xs text-zinc-500">{label}</span><input type={type} min={type === 'number' ? 0 : undefined} step={type === 'number' ? '0.1' : undefined} value={value} onChange={(event) => onChange(event.target.value)} className="w-full border border-zinc-300 px-3 py-2 text-sm" />{help ? <span className="mt-1 block text-xs text-zinc-400">{help}</span> : null}</label>;
 }
