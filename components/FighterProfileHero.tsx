@@ -8,7 +8,7 @@ import { getSocialMediaDisplayValue, getSocialMediaHref } from '@/lib/socialMedi
 import { disciplineI18nKey, normalizeDiscipline } from '@/lib/disciplines';
 import { fighterWeightClassI18nKey } from '@/lib/fighterDisplay';
 import { compactFighterBio } from '@/lib/fighterProfile';
-import type { FighterDisciplineRecord } from '@/types';
+import type { FighterBioTranslations, FighterDisciplineRecord } from '@/types';
 
 interface FighterProfileHeroProps {
   fullName: string;
@@ -23,6 +23,7 @@ interface FighterProfileHeroProps {
   weight?: string | null;
   team?: string | null;
   bio?: string | null;
+  bioTranslations?: FighterBioTranslations;
   wins?: number | null;
   losses?: number | null;
   draws?: number | null;
@@ -55,6 +56,7 @@ export function FighterProfileHero({
   weight,
   team,
   bio,
+  bioTranslations,
   wins,
   losses,
   draws,
@@ -82,7 +84,8 @@ export function FighterProfileHero({
   const localizedWeight = weightClassKey
     ? t(`events:events.weightClasses.${weightClassKey}`, { defaultValue: weight ?? '' })
     : weight;
-  const publicBio = compactFighterBio(bio);
+  const locale = language.split('-')[0] as keyof FighterBioTranslations;
+  const publicBio = compactFighterBio(bioTranslations?.[locale] ?? bio);
 
   const weightIsOptionalAndEmpty = normalizeDiscipline(primaryDiscipline)?.toLocaleLowerCase() === 'low kick'
     && !localizedWeight;

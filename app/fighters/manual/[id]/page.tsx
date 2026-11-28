@@ -118,6 +118,7 @@ export default function ManualFighterDetailPage() {
           weight={weight}
           team={fighter.gym_name}
           bio={fighter.bio}
+          bioTranslations={fighter.bio_translations}
           wins={fighter.record_wins}
           losses={fighter.record_losses}
           draws={fighter.record_draws}

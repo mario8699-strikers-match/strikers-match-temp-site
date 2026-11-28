@@ -112,6 +112,8 @@ export interface FighterDisciplineRecord {
   updated_at: string;
 }
 
+export type FighterBioTranslations = Partial<Record<'en' | 'es' | 'ru', string>>;
+
 export type FighterMediaCategory = 'recent_fight' | 'highlight';
 
 export interface FighterMediaLink {
@@ -132,6 +134,7 @@ export interface Fighter {
   profile_id: string;
   nickname: string | null;
   bio: string | null;
+  bio_translations?: FighterBioTranslations;
   weight_class: string | null;
   disciplines: string[];
   exact_weight: number | null;
@@ -395,6 +398,7 @@ export interface ManualFighter {
   // Display columns (added for public visibility)
   photo_url: string | null;
   bio: string | null;
+  bio_translations?: FighterBioTranslations;
   height_cm: number | null;
   reach_cm: number | null;
   state: string | null;

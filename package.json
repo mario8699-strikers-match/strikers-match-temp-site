@@ -19,6 +19,7 @@
     "start:api": "npm run start:prod -w apps/api",
     "lint": "eslint",
     "i18n:audit": "node scripts/audit-i18n.mjs",
+    "bios:translate:backfill": "node --env-file=.env.local scripts/backfill-fighter-bio-translations.mjs",
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run typecheck && npm run build:release"
   },

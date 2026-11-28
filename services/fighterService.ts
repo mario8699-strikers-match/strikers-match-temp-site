@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabaseClient';
 import { uploadFile } from '@/lib/storageClient';
 import { isUuidIdentifier } from '@/lib/publicUrls';
-import type { Fighter, FighterDisciplineRecord, FighterMediaLink, FighterSearchFilters, FighterSearchResult, ServiceResponse } from '@/types';
+import type { Fighter, FighterBioTranslations, FighterDisciplineRecord, FighterMediaLink, FighterSearchFilters, FighterSearchResult, ServiceResponse } from '@/types';
 
 const PAGE_SIZE = 12;
 
@@ -42,6 +42,25 @@ async function attachMediaLinks(fighters: Fighter[]) {
   return fighters.map((fighter) => ({ ...fighter, media_links: linksByFighter.get(fighter.id) ?? [] }));
 }
 
+async function attachBioTranslations(fighters: Fighter[]) {
+  if (fighters.length === 0) return fighters;
+  const { data, error } = await supabase
+    .from('fighter_bio_translations')
+    .select('fighter_id,locale,bio')
+    .in('fighter_id', fighters.map((fighter) => fighter.id));
+  if (error) return fighters;
+  const translations = new Map<string, FighterBioTranslations>();
+  for (const row of data ?? []) {
+    const current = translations.get(row.fighter_id) ?? {};
+    current[row.locale as keyof FighterBioTranslations] = row.bio;
+    translations.set(row.fighter_id, current);
+  }
+  return fighters.map((fighter) => ({
+    ...fighter,
+    bio_translations: translations.get(fighter.id) ?? {},
+  }));
+}
+
 export const fighterService = {
   /**
    * Get all fighters. Hidden fighters are always excluded.
@@ -70,7 +89,7 @@ export const fighterService = {
         .single();
 
       if (error) return { data: null, error: error.message };
-      const [fighter] = await attachMediaLinks(await attachDisciplineRecords([data as Fighter]));
+      const [fighter] = await attachBioTranslations(await attachMediaLinks(await attachDisciplineRecords([data as Fighter])));
       return { data: fighter, error: null };
     } catch {
       return { data: null, error: 'An unexpected error occurred.' };

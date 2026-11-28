@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabaseClient';
 import { isUuidIdentifier } from '@/lib/publicUrls';
-import type { FighterDisciplineRecord, FighterMediaLink, ManualFighter, ManualFighterWithCreator, ServiceResponse } from '@/types';
+import type { FighterBioTranslations, FighterDisciplineRecord, FighterMediaLink, ManualFighter, ManualFighterWithCreator, ServiceResponse } from '@/types';
 
 // Fields allowed on insert/update
 export type ManualFighterInput = Pick<ManualFighter, 'full_name'> & Partial<Omit<
@@ -73,6 +73,25 @@ async function attachMediaLinks<T extends ManualFighter>(fighters: T[]) {
   return fighters.map((fighter) => ({ ...fighter, media_links: linksByFighter.get(fighter.id) ?? [] }));
 }
 
+async function attachBioTranslations<T extends ManualFighter>(fighters: T[]) {
+  if (fighters.length === 0) return fighters;
+  const { data, error } = await supabase
+    .from('manual_fighter_bio_translations')
+    .select('manual_fighter_id,locale,bio')
+    .in('manual_fighter_id', fighters.map((fighter) => fighter.id));
+  if (error) return fighters;
+  const translations = new Map<string, FighterBioTranslations>();
+  for (const row of data ?? []) {
+    const current = translations.get(row.manual_fighter_id) ?? {};
+    current[row.locale as keyof FighterBioTranslations] = row.bio;
+    translations.set(row.manual_fighter_id, current);
+  }
+  return fighters.map((fighter) => ({
+    ...fighter,
+    bio_translations: translations.get(fighter.id) ?? {},
+  }));
+}
+
 export const manualFighterService = {
   // Public list — intentionally excludes private medical/contact fields.
   async getAllPublic(): Promise<ServiceResponse<ManualFighterWithCreator[]>> {
@@ -114,7 +133,7 @@ export const manualFighterService = {
         .single();
 
       if (error) return { data: null, error: error.message };
-      const [fighter] = await attachMediaLinks(await attachDisciplineRecords([data as ManualFighterWithCreator]));
+      const [fighter] = await attachBioTranslations(await attachMediaLinks(await attachDisciplineRecords([data as ManualFighterWithCreator])));
       return { data: fighter, error: null };
     } catch {
       return { data: null, error: 'An unexpected error occurred.' };

@@ -27,6 +27,7 @@ import {
   normalizeSocialMediaIdentifier,
 } from '@/lib/socialMedia';
 import { FIGHTER_BIO_MAX_LENGTH } from '@/lib/fighterProfile';
+import { syncFighterBioTranslations } from '@/lib/fighterBioTranslationClient';
 import {
   isValidFighterMediaUrl,
   mediaDraftFromLinks,
@@ -330,12 +331,19 @@ export function ManualFighterManager({
         media_links: mediaResult.data ?? [],
         available_to_travel_internationally: availableToTravelInternationally,
       };
+      const bioTranslationResult = await syncFighterBioTranslations(
+        { manualFighterId: data.id },
+        data.bio,
+      );
       setSaving(false);
       setManualFighters((prev) => [savedFighter, ...prev]);
       setInstagramDrafts((current) => ({ ...current, [data.id]: data.instagram ?? '' }));
       setCountryDrafts((current) => ({ ...current, [data.id]: data.country_code ?? '' }));
       resetForm();
       setShowForm(false);
+      if (bioTranslationResult.error) {
+        setError(t('fighters.rosterManager.errors.bioTranslationSave'));
+      }
     }
   };
 

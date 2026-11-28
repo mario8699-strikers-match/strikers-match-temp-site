@@ -33,6 +33,7 @@ import {
 } from '@/lib/disciplineRecords';
 import { countryFlagEmoji, getCountryName, getCountryOptions } from '@/lib/countries';
 import { compactFighterBio, FIGHTER_BIO_MAX_LENGTH } from '@/lib/fighterProfile';
+import { syncFighterBioTranslations } from '@/lib/fighterBioTranslationClient';
 import {
   isValidFighterMediaUrl,
   mediaDraftFromLinks,
@@ -432,6 +433,9 @@ export default function FighterProfilePage() {
       ...socialUpdates,
     };
     const profileResult = await authService.updateProfile(profile.id, profileUpdates);
+    const bioTranslationResult = savedFighter
+      ? await syncFighterBioTranslations({ fighterId: savedFighter.id }, payload.bio)
+      : { error: null };
     setSaving(false);
     setFighter(savedFighter);
     if (profileResult.error) {
@@ -450,6 +454,9 @@ export default function FighterProfilePage() {
     setPhotoFile(null);
     setPhotoPreview(null);
     setEditing(false);
+    if (bioTranslationResult.error) {
+      setError(t('fighters.accountProfile.errors.bioTranslationSave'));
+    }
   };
 
   const handleRequestStatus = async (requestId: string, status: 'accepted' | 'declined') => {
