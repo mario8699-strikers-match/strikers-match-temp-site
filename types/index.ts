@@ -508,15 +508,29 @@ export type BusinessListingStatus =
 export interface BusinessListing {
   id: string;
   owner_profile_id: string | null;
+  slug: string;
   title: string;
   category: BusinessListingCategory;
   description: string | null;
   city: string | null;
   state: string | null;
+  country_code: string | null;
+  address_line1: string | null;
+  postal_code: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  google_place_id: string | null;
+  google_maps_url: string | null;
+  service_area: string | null;
+  timezone: string | null;
   phone: string | null;
   email: string | null;
   website_url: string | null;
+  booking_url: string | null;
   instagram: string | null;
+  services: string[];
+  opening_hours: Record<string, string>;
+  business_details: Record<string, string | boolean | string[]>;
   image_url: string | null;
   image_storage_path: string | null;
   status: BusinessListingStatus;
@@ -527,6 +541,28 @@ export interface BusinessListing {
   created_at: string;
   updated_at: string;
 }
+
+export interface BusinessListingMedia {
+  id: string;
+  listing_id: string;
+  image_url: string;
+  storage_path: string;
+  alt_text: string | null;
+  is_cover: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export type DirectoryEngagementEventType =
+  | 'profile_view'
+  | 'maps_click'
+  | 'website_click'
+  | 'instagram_click'
+  | 'phone_click'
+  | 'email_click'
+  | 'booking_click'
+  | 'share_click';
 
 // Login form
 export interface LoginFormData {

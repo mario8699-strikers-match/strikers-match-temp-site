@@ -6,6 +6,7 @@ import { isUuidIdentifier } from '@/lib/publicUrls';
 import {
   VENDOR_ROLES,
   type BusinessListing,
+  type BusinessListingMedia,
   type Event,
   type FighterWithProfile,
   type FighterDisciplineRecord,
@@ -83,6 +84,10 @@ export interface PublicProfessionalSeo {
   photo_url: string | null;
   is_banned: boolean | null;
   updated_at: string;
+}
+
+export interface PublicBusinessListingSeo extends BusinessListing {
+  media: BusinessListingMedia[];
 }
 
 export interface PublicProfileCard {
@@ -188,6 +193,34 @@ export const getPublicProfessionalSeo = cache(async (id: string): Promise<Public
     const roles = [profile.role, ...(profile.additional_roles ?? [])];
     if (profile.is_banned || !roles.some((role) => VENDOR_ROLES.includes(role))) return null;
     return profile;
+  } catch {
+    return null;
+  }
+});
+
+export const getPublicBusinessListingSeo = cache(async (slug: string): Promise<PublicBusinessListingSeo | null> => {
+  const client = getPublicClient();
+  if (!client) return null;
+  try {
+    const { data, error } = await client
+      .from('business_listings')
+      .select('*')
+      .eq('slug', slug)
+      .eq('status', 'published')
+      .maybeSingle();
+    if (error || !data) return null;
+
+    const { data: media } = await client
+      .from('business_listing_media')
+      .select('*')
+      .eq('listing_id', data.id)
+      .order('sort_order')
+      .order('created_at');
+
+    return {
+      ...(data as BusinessListing),
+      media: (media ?? []) as BusinessListingMedia[],
+    };
   } catch {
     return null;
   }
@@ -361,13 +394,14 @@ export async function getSitemapRecords(): Promise<{
   fighters: SitemapRecord[];
   manualFighters: SitemapRecord[];
   professionals: SitemapRecord[];
+  businessListings: SitemapRecord[];
 }> {
   const client = getPublicClient();
-  const empty = { events: [], fighters: [], manualFighters: [], professionals: [] };
+  const empty = { events: [], fighters: [], manualFighters: [], professionals: [], businessListings: [] };
   if (!client) return empty;
 
   try {
-    const [eventsResult, fightersResult, manualResult, primaryProfilesResult, additionalProfilesResult] = await Promise.all([
+    const [eventsResult, fightersResult, manualResult, primaryProfilesResult, additionalProfilesResult, businessListingsResult] = await Promise.all([
       client.from('events').select('id,slug,created_at').eq('status', 'published'),
       client
         .from('public_fighters')
@@ -375,6 +409,7 @@ export async function getSitemapRecords(): Promise<{
       client.from('public_manual_fighters').select('id,slug,created_at'),
       client.from('public_profiles').select('id,updated_at').in('role', VENDOR_ROLES),
       client.from('public_profiles').select('id,updated_at').overlaps('additional_roles', VENDOR_ROLES),
+      client.from('business_listings').select('id,slug,updated_at').eq('status', 'published'),
     ]);
 
     const professionalMap = new Map<string, SitemapRecord>();
@@ -387,6 +422,7 @@ export async function getSitemapRecords(): Promise<{
       fighters: (fightersResult.data ?? []) as SitemapRecord[],
       manualFighters: (manualResult.data ?? []) as SitemapRecord[],
       professionals: Array.from(professionalMap.values()),
+      businessListings: (businessListingsResult.data ?? []) as SitemapRecord[],
     };
   } catch {
     return empty;

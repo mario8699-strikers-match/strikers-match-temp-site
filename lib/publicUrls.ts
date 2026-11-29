@@ -19,3 +19,7 @@ export function fighterPublicPath(fighter: PublicRecord) {
 export function manualFighterPublicPath(fighter: PublicRecord) {
   return `/fighters/manual/${publicIdentifier(fighter)}`;
 }
+
+export function directoryListingPublicPath(listing: PublicRecord) {
+  return `/directorio/${publicIdentifier(listing)}`;
+}

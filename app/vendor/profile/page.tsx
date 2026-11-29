@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { ManualFighterManager } from '@/components/ManualFighterManager';
@@ -161,9 +162,9 @@ export default function VendorProfilePage() {
           <h1 className="text-3xl font-bold text-zinc-900">{t('vendorProfile.title')}</h1>
           <p className="mt-2 text-sm text-zinc-500">
             {t('vendorProfile.introStart')}{' '}
-            <a href="/directorio" className="font-medium text-zinc-900 underline hover:text-[#C0001E]">
+            <Link href="/directorio" className="font-medium text-zinc-900 underline hover:text-[#C0001E]">
               {t('vendorProfile.directory')}
-            </a>.
+            </Link>.
           </p>
           <div className="mt-3">
             <span className="inline-flex items-center text-xs font-bold uppercase tracking-widest px-2 py-1 bg-zinc-100 text-zinc-700">

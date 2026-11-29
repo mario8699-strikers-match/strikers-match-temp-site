@@ -38,15 +38,29 @@
       "previous": "Previous",
       "next": "Next"
     },
+    "businessDetail": {
+      "back": "Back to directory",
+      "share": "Share profile",
+      "copied": "Link copied",
+      "services": "Services",
+      "directions": "Google Maps",
+      "booking": "Book now",
+      "location": "Location",
+      "serviceArea": "Service area",
+      "hours": "Business hours"
+    },
     "form": {
       "open": "Post listing",
       "close": "Close form",
       "signIn": "Sign in",
       "createAccount": "Create account",
       "title": "Post in the Directory",
+      "editTitle": "Edit business page",
       "subtitle": "Submit your business or service for review. It will be published once approved by admin.",
+      "editSubtitle": "Changes are sent for review before they return to the public directory.",
       "success": "Listing submitted for review. It will be published once approved.",
       "submit": "Submit for review",
+      "update": "Save and submit for review",
       "submitting": "Submitting...",
       "cancel": "Cancel",
       "fields": {
@@ -55,15 +69,40 @@
         "description": "Description",
         "city": "City",
         "state": "State",
+        "country": "Country",
+        "countryPlaceholder": "Select a country",
+        "address": "Street address",
+        "postalCode": "Postal code",
+        "serviceArea": "Service area or regions covered",
+        "googleMaps": "Google Maps link",
         "phone": "Phone",
         "email": "Email",
         "website": "Website",
+        "booking": "Booking link",
         "instagram": "Instagram",
-        "image": "Image or logo"
+        "image": "Image or logo",
+        "images": "Business photos",
+        "imagesHelp": "{{count}} of 10 images selected. The first image is the cover.",
+        "services": "Services offered",
+        "servicesPlaceholder": "Add one service per line",
+        "existingImages": "Current photos",
+        "cover": "Cover photo",
+        "removeImage": "Remove",
+        "restoreImage": "Keep photo",
+        "moveEarlier": "Move left",
+        "moveLater": "Move right"
       },
       "errors": {
-        "titleRequired": "The business or service name is required."
+        "titleRequired": "The business or service name is required.",
+        "updateFailed": "Unable to save the business page."
       }
+    },
+    "myListings": {
+      "eyebrow": "Business pages",
+      "title": "Manage your directory pages",
+      "body": "Update photos, services, location and contact details. Changes to a published page return to review.",
+      "edit": "Edit page",
+      "view": "View public page"
     },
     "profileSelector": {
       "eyebrow": "Directory profile",
@@ -103,6 +142,7 @@
     "adminTitle": "Directory Management",
     "adminSubtitle": "Review, publish, and manage business and service listings.",
     "admin": {
+      "slug": "Public link slug",
       "empty": "No listings with this status.",
       "deleteConfirm": "Delete this listing? This action cannot be undone.",
       "status": {
@@ -114,6 +154,7 @@
         "expired": "Expired"
       },
       "actions": {
+        "view": "View public page",
         "publish": "Publish",
         "reject": "Reject",
         "feature": "Feature",

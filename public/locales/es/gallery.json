@@ -38,15 +38,29 @@
       "previous": "Anterior",
       "next": "Siguiente"
     },
+    "businessDetail": {
+      "back": "Volver al directorio",
+      "share": "Compartir perfil",
+      "copied": "Enlace copiado",
+      "services": "Servicios",
+      "directions": "Google Maps",
+      "booking": "Reservar",
+      "location": "Ubicación",
+      "serviceArea": "Área de servicio",
+      "hours": "Horario"
+    },
     "form": {
       "open": "Publicar en Directorio",
       "close": "Cerrar formulario",
       "signIn": "Iniciar sesión",
       "createAccount": "Crear cuenta",
       "title": "Publicar en el Directorio",
+      "editTitle": "Editar página del negocio",
       "subtitle": "Envía tu negocio o servicio para revisión. Se publicará cuando sea aprobado por administración.",
+      "editSubtitle": "Los cambios se enviarán a revisión antes de volver al directorio público.",
       "success": "Publicación enviada para revisión. Se publicará cuando sea aprobada.",
       "submit": "Enviar a revisión",
+      "update": "Guardar y enviar a revisión",
       "submitting": "Enviando...",
       "cancel": "Cancelar",
       "fields": {
@@ -55,15 +69,40 @@
         "description": "Descripción",
         "city": "Ciudad",
         "state": "Estado",
+        "country": "País",
+        "countryPlaceholder": "Selecciona un país",
+        "address": "Dirección",
+        "postalCode": "Código postal",
+        "serviceArea": "Área de servicio o regiones cubiertas",
+        "googleMaps": "Enlace de Google Maps",
         "phone": "Teléfono",
         "email": "Email",
         "website": "Sitio web",
+        "booking": "Enlace de reservación",
         "instagram": "Instagram",
-        "image": "Imagen o logo"
+        "image": "Imagen o logo",
+        "images": "Fotos del negocio",
+        "imagesHelp": "{{count}} de 10 imágenes seleccionadas. La primera será la portada.",
+        "services": "Servicios ofrecidos",
+        "servicesPlaceholder": "Agrega un servicio por línea",
+        "existingImages": "Fotos actuales",
+        "cover": "Foto de portada",
+        "removeImage": "Eliminar",
+        "restoreImage": "Conservar foto",
+        "moveEarlier": "Mover a la izquierda",
+        "moveLater": "Mover a la derecha"
       },
       "errors": {
-        "titleRequired": "El nombre del negocio o servicio es obligatorio."
+        "titleRequired": "El nombre del negocio o servicio es obligatorio.",
+        "updateFailed": "No se pudo guardar la página del negocio."
       }
+    },
+    "myListings": {
+      "eyebrow": "Páginas de negocio",
+      "title": "Administra tus páginas del directorio",
+      "body": "Actualiza fotos, servicios, ubicación y contacto. Los cambios a una página publicada regresan a revisión.",
+      "edit": "Editar página",
+      "view": "Ver página pública"
     },
     "profileSelector": {
       "eyebrow": "Perfil del Directorio",
@@ -103,6 +142,7 @@
     "adminTitle": "Gestión del Directorio",
     "adminSubtitle": "Revisa, publica y administra publicaciones de negocios y servicios.",
     "admin": {
+      "slug": "Slug del enlace público",
       "empty": "No hay publicaciones con este estado.",
       "deleteConfirm": "¿Eliminar esta publicación? Esta acción no se puede deshacer.",
       "status": {
@@ -114,6 +154,7 @@
         "expired": "Expirado"
       },
       "actions": {
+        "view": "Ver página pública",
         "publish": "Publicar",
         "reject": "Rechazar",
         "feature": "Destacar",

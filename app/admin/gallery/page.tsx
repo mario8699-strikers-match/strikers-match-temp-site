@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import Link from 'next/link';
+import { directoryListingPublicPath } from '@/lib/publicUrls';
 import { directoryService } from '@/services/directoryService';
 import type { BusinessListing, BusinessListingStatus } from '@/types';
 
@@ -147,14 +149,32 @@ export default function AdminGalleryPage() {
                     <p className="mt-3 max-w-3xl text-sm leading-relaxed text-zinc-700">{listing.description}</p>
                   )}
                   <dl className="mt-4 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+                    {listing.slug && <DirectoryMeta label={t('gallery.admin.slug')} value={listing.slug} />}
+                    {listing.address_line1 && <DirectoryMeta label={t('gallery.form.fields.address')} value={listing.address_line1} />}
+                    {listing.service_area && <DirectoryMeta label={t('gallery.form.fields.serviceArea')} value={listing.service_area} />}
                     {listing.phone && <DirectoryMeta label={t('gallery.form.fields.phone')} value={listing.phone} />}
                     {listing.email && <DirectoryMeta label={t('gallery.form.fields.email')} value={listing.email} />}
                     {listing.website_url && <DirectoryMeta label={t('gallery.form.fields.website')} value={listing.website_url} />}
                     {listing.instagram && <DirectoryMeta label={t('gallery.form.fields.instagram')} value={`@${listing.instagram}`} />}
                   </dl>
+                  {(listing.services ?? []).length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {(listing.services ?? []).map((service) => <span key={service} className="border border-zinc-200 px-2 py-1 text-xs text-zinc-700">{service}</span>)}
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex flex-col gap-2 lg:min-w-40">
+                  {listing.status === 'published' && (
+                    <Link href={directoryListingPublicPath(listing)} target="_blank" className="min-h-10 border border-zinc-300 px-3 py-2 text-center text-xs font-bold uppercase tracking-widest text-zinc-700">
+                      {t('gallery.admin.actions.view')}
+                    </Link>
+                  )}
+                  {listing.google_maps_url && (
+                    <a href={listing.google_maps_url} target="_blank" rel="noopener noreferrer" className="min-h-10 border border-zinc-300 px-3 py-2 text-center text-xs font-bold uppercase tracking-widest text-zinc-700">
+                      {t('gallery.businessDetail.directions')}
+                    </a>
+                  )}
                   {listing.status !== 'published' && (
                     <button
                       type="button"
