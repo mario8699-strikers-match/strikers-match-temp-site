@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { getCountryName } from '@/lib/countries';
+import { getSocialMediaHref } from '@/lib/socialMedia';
 import { authService } from '@/services/authService';
 import { directoryService } from '@/services/directoryService';
 import type { PublicBusinessListingSeo } from '@/lib/seoData';
@@ -18,6 +19,7 @@ interface DirectoryBusinessDetailProps {
 export function DirectoryBusinessDetail({ listing }: DirectoryBusinessDetailProps) {
   const { t, i18n } = useTranslation('gallery');
   const hasUploadedGallery = listing.media.length > 0;
+  const instagramHref = listing.instagram ? getSocialMediaHref('instagram', listing.instagram) : null;
   const images = useMemo(() => {
     if (listing.media.length > 0) return listing.media;
     if (!listing.image_url) return [];
@@ -144,7 +146,7 @@ export function DirectoryBusinessDetail({ listing }: DirectoryBusinessDetailProp
                 {listing.google_maps_url && <TrackedLink href={listing.google_maps_url} label={t('gallery.businessDetail.directions')} onClick={() => track('maps_click')} primary />}
                 {listing.booking_url && <TrackedLink href={listing.booking_url} label={t('gallery.businessDetail.booking')} onClick={() => track('booking_click')} primary />}
                 {listing.website_url && <TrackedLink href={listing.website_url} label={t('gallery.contact.website')} onClick={() => track('website_click')} />}
-                {listing.instagram && <TrackedLink href={`https://instagram.com/${listing.instagram}`} label={t('gallery.contact.instagram')} onClick={() => track('instagram_click')} />}
+                {instagramHref && <TrackedLink href={instagramHref} label={t('gallery.contact.instagram')} onClick={() => track('instagram_click')} />}
               </div>
             </section>
           </div>

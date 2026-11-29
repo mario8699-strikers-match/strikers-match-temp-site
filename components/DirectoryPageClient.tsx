@@ -9,6 +9,7 @@ import { Pagination } from '@/components/Pagination';
 import { supabase } from '@/lib/supabaseClient';
 import { getCountryOptions } from '@/lib/countries';
 import { directoryListingPublicPath, professionalPublicPath } from '@/lib/publicUrls';
+import { getSocialMediaHref } from '@/lib/socialMedia';
 import { authService } from '@/services/authService';
 import { BUSINESS_LISTING_CATEGORIES, directoryService } from '@/services/directoryService';
 import { VENDOR_ROLES } from '@/types';
@@ -855,8 +856,8 @@ export function DirectoryPageClient({ initialListings, initialProfiles }: Direct
                       <p className="mt-4 line-clamp-4 text-sm leading-relaxed text-zinc-700">{entry.profile.bio}</p>
                     )}
                     <div className="mt-auto flex flex-wrap gap-2 pt-5">
-                      {entry.profile.instagram && (
-                        <a href={`https://instagram.com/${entry.profile.instagram.replace(/^@/, '')}`} target="_blank" rel="noopener noreferrer" className="border border-zinc-300 px-3 py-2 text-xs font-bold uppercase tracking-widest text-zinc-700">
+                      {entry.profile.instagram && getSocialMediaHref('instagram', entry.profile.instagram) && (
+                        <a href={getSocialMediaHref('instagram', entry.profile.instagram)!} target="_blank" rel="noopener noreferrer" className="border border-zinc-300 px-3 py-2 text-xs font-bold uppercase tracking-widest text-zinc-700">
                           {t('gallery.contact.instagram')}
                         </a>
                       )}
@@ -902,7 +903,7 @@ export function DirectoryPageClient({ initialListings, initialProfiles }: Direct
                         {entry.listing.phone && <a href={`tel:${entry.listing.phone}`} className="border border-zinc-300 px-3 py-2 text-xs font-bold uppercase tracking-widest text-zinc-700">{t('gallery.contact.phone')}</a>}
                         {entry.listing.email && <a href={`mailto:${entry.listing.email}`} className="border border-zinc-300 px-3 py-2 text-xs font-bold uppercase tracking-widest text-zinc-700">{t('gallery.contact.email')}</a>}
                         {entry.listing.website_url && <a href={entry.listing.website_url} target="_blank" rel="noopener noreferrer" className="border border-zinc-300 px-3 py-2 text-xs font-bold uppercase tracking-widest text-zinc-700">{t('gallery.contact.website')}</a>}
-                        {entry.listing.instagram && <a href={`https://instagram.com/${entry.listing.instagram}`} target="_blank" rel="noopener noreferrer" className="border border-zinc-300 px-3 py-2 text-xs font-bold uppercase tracking-widest text-zinc-700">{t('gallery.contact.instagram')}</a>}
+                        {entry.listing.instagram && getSocialMediaHref('instagram', entry.listing.instagram) && <a href={getSocialMediaHref('instagram', entry.listing.instagram)!} target="_blank" rel="noopener noreferrer" className="border border-zinc-300 px-3 py-2 text-xs font-bold uppercase tracking-widest text-zinc-700">{t('gallery.contact.instagram')}</a>}
                       </div>
                     </div>
                   </article>

@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabaseClient';
+import { isValidSocialMediaIdentifier, normalizeSocialMediaIdentifier } from '@/lib/socialMedia';
 import { uploadFile, deleteFile } from '@/lib/storageClient';
 import type {
   BusinessListing,
@@ -64,7 +65,7 @@ function cleanUrl(value: string | null | undefined): string | null {
 function cleanInstagram(value: string | null | undefined): string | null {
   const trimmed = value?.trim();
   if (!trimmed) return null;
-  return trimmed.replace(/^@/, '');
+  return normalizeSocialMediaIdentifier(trimmed);
 }
 
 function cleanText(value: string | null | undefined): string | null {
@@ -187,6 +188,9 @@ export const directoryService = {
       if (input.google_maps_url?.trim() && !cleanGoogleMapsUrl(input.google_maps_url)) {
         return { data: null, error: 'Enter a valid Google Maps URL.' };
       }
+      if (input.instagram?.trim() && !isValidSocialMediaIdentifier('instagram', input.instagram)) {
+        return { data: null, error: 'Enter a valid Instagram handle or profile URL.' };
+      }
 
       let image_url: string | null = null;
       let image_storage_path: string | null = null;
@@ -279,6 +283,9 @@ export const directoryService = {
       if (newImageFiles.length > 10) return { data: null, error: 'A maximum of 10 new images is allowed.' };
       if (input.google_maps_url?.trim() && !cleanGoogleMapsUrl(input.google_maps_url)) {
         return { data: null, error: 'Enter a valid Google Maps URL.' };
+      }
+      if (input.instagram?.trim() && !isValidSocialMediaIdentifier('instagram', input.instagram)) {
+        return { data: null, error: 'Enter a valid Instagram handle or profile URL.' };
       }
 
       const { data: currentMedia, error: mediaReadError } = await supabase

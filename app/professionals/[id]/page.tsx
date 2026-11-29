@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { isUuidIdentifier, professionalPublicPath } from '@/lib/publicUrls';
+import { getSocialMediaDisplayValue, getSocialMediaHref } from '@/lib/socialMedia';
 import { supabase } from '@/lib/supabaseClient';
 import { authService } from '@/services/authService';
 import { VENDOR_ROLES } from '@/types';
@@ -37,6 +38,8 @@ export default function ProfessionalDetailPage() {
     prev: { id: string; slug: string; name: string } | null;
     next: { id: string; slug: string; name: string } | null;
   }>({ prev: null, next: null });
+  const instagram = contact?.instagram ?? vendor?.instagram ?? null;
+  const instagramHref = instagram ? getSocialMediaHref('instagram', instagram) : null;
 
   useEffect(() => {
     if (!id) return;
@@ -260,19 +263,17 @@ export default function ProfessionalDetailPage() {
                       </dd>
                     </div>
                   )}
-                  {(contact?.instagram ?? vendor.instagram) && (
+                  {instagramHref && instagram && (
                     <div>
                       <dt className="text-xs font-medium text-zinc-500 uppercase tracking-wide">Instagram</dt>
                       <dd className="mt-1">
                         <a
-                          href={`https://instagram.com/${(contact?.instagram ?? vendor.instagram ?? '').replace(/^@/, '')}`}
+                          href={instagramHref}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-zinc-900 hover:text-[#C0001E]"
                         >
-                          {(contact?.instagram ?? vendor.instagram ?? '').startsWith('@')
-                            ? (contact?.instagram ?? vendor.instagram)
-                            : `@${contact?.instagram ?? vendor.instagram}`}
+                          {getSocialMediaDisplayValue(instagram)}
                         </a>
                       </dd>
                     </div>

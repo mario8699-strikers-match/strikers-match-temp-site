@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { StructuredData } from '@/components/StructuredData';
 import { getCountryName } from '@/lib/countries';
 import { absoluteUrl, pageMetadata, truncateDescription } from '@/lib/seo';
+import { getSocialMediaHref } from '@/lib/socialMedia';
 import { getPublicBusinessListingSeo } from '@/lib/seoData';
 
 const SCHEMA_TYPES: Record<string, string> = {
@@ -50,7 +51,7 @@ export default async function DirectoryBusinessLayout({ children, params }: { ch
   if (images.length === 0 && listing.image_url) images.push(listing.image_url);
   const sameAs = [
     listing.website_url,
-    listing.instagram ? `https://instagram.com/${listing.instagram}` : null,
+    listing.instagram ? getSocialMediaHref('instagram', listing.instagram) : null,
   ].filter(Boolean);
 
   const entity = {
