@@ -74,6 +74,7 @@ export interface PublicManualFighterSeo {
 
 export interface PublicProfessionalSeo {
   id: string;
+  slug: string;
   full_name: string;
   role: UserRole;
   additional_roles: UserRole[] | null;
@@ -92,6 +93,7 @@ export interface PublicBusinessListingSeo extends BusinessListing {
 
 export interface PublicProfileCard {
   id: string;
+  slug: string;
   full_name: string;
   role: UserRole;
   additional_roles: UserRole[] | null;
@@ -118,7 +120,7 @@ interface SitemapRecord {
 export type PublicPromoterCard = PublicProfileCard & { latestFlyer: string | null; eventCount: number };
 export type PublicManagerCard = PublicProfileCard & { rosterCount: number };
 
-const PUBLIC_PROFILE_CARD_COLUMNS = 'id,full_name,role,additional_roles,city,state,country,bio,instagram,photo_url,promoter_federation_status,is_available,is_banned,created_at,updated_at';
+const PUBLIC_PROFILE_CARD_COLUMNS = 'id,full_name,role,additional_roles,city,state,country,bio,instagram,photo_url,promoter_federation_status,is_available,is_banned,created_at,updated_at,slug';
 
 function getPublicClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -178,14 +180,14 @@ export const getPublicManualFighterSeo = cache(async (identifier: string): Promi
   }
 });
 
-export const getPublicProfessionalSeo = cache(async (id: string): Promise<PublicProfessionalSeo | null> => {
+export const getPublicProfessionalSeo = cache(async (identifier: string): Promise<PublicProfessionalSeo | null> => {
   const client = getPublicClient();
   if (!client) return null;
   try {
     const { data, error } = await client
       .from('public_profiles')
-      .select('id,full_name,role,additional_roles,city,state,country,bio,photo_url,is_banned,updated_at')
-      .eq('id', id)
+      .select('id,full_name,role,additional_roles,city,state,country,bio,photo_url,is_banned,updated_at,slug')
+      .eq(isUuidIdentifier(identifier) ? 'id' : 'slug', identifier)
       .maybeSingle();
     if (error || !data) return null;
 
@@ -193,6 +195,34 @@ export const getPublicProfessionalSeo = cache(async (id: string): Promise<Public
     const roles = [profile.role, ...(profile.additional_roles ?? [])];
     if (profile.is_banned || !roles.some((role) => VENDOR_ROLES.includes(role))) return null;
     return profile;
+  } catch {
+    return null;
+  }
+});
+
+export const getPublicBusinessListingForProfessional = cache(async (profileId: string): Promise<PublicBusinessListingSeo | null> => {
+  const client = getPublicClient();
+  if (!client) return null;
+  try {
+    const { data, error } = await client
+      .from('business_listings')
+      .select('*')
+      .eq('source_profile_id', profileId)
+      .eq('status', 'published')
+      .maybeSingle();
+    if (error || !data) return null;
+
+    const { data: media } = await client
+      .from('business_listing_media')
+      .select('*')
+      .eq('listing_id', data.id)
+      .order('sort_order')
+      .order('created_at');
+
+    return {
+      ...(data as BusinessListing),
+      media: (media ?? []) as BusinessListingMedia[],
+    };
   } catch {
     return null;
   }
@@ -313,9 +343,13 @@ export const getPublicDirectoryForPage = cache(async (): Promise<{
       profiles.set(profile.id, profile);
     }
 
+    const listings = (listingResult.data ?? []) as BusinessListing[];
+    const upgradedProfileIds = new Set(listings.map((listing) => listing.source_profile_id).filter(Boolean));
     return {
-      listings: (listingResult.data ?? []) as BusinessListing[],
-      profiles: Array.from(profiles.values()).sort((a, b) => b.created_at.localeCompare(a.created_at)),
+      listings,
+      profiles: Array.from(profiles.values())
+        .filter((profile) => !upgradedProfileIds.has(profile.id))
+        .sort((a, b) => b.created_at.localeCompare(a.created_at)),
     };
   } catch {
     return { listings: [], profiles: [] };
@@ -407,9 +441,9 @@ export async function getSitemapRecords(): Promise<{
         .from('public_fighters')
         .select('id,slug,created_at'),
       client.from('public_manual_fighters').select('id,slug,created_at'),
-      client.from('public_profiles').select('id,updated_at').in('role', VENDOR_ROLES),
-      client.from('public_profiles').select('id,updated_at').overlaps('additional_roles', VENDOR_ROLES),
-      client.from('business_listings').select('id,slug,updated_at').eq('status', 'published'),
+      client.from('public_profiles').select('id,slug,updated_at').in('role', VENDOR_ROLES),
+      client.from('public_profiles').select('id,slug,updated_at').overlaps('additional_roles', VENDOR_ROLES),
+      client.from('business_listings').select('id,slug,source_profile_id,updated_at').eq('status', 'published'),
     ]);
 
     const professionalMap = new Map<string, SitemapRecord>();
@@ -417,12 +451,14 @@ export async function getSitemapRecords(): Promise<{
       professionalMap.set(profile.id, profile);
     }
 
+    const businessListings = (businessListingsResult.data ?? []) as Array<SitemapRecord & { source_profile_id?: string | null }>;
+    const upgradedProfileIds = new Set(businessListings.map((listing) => listing.source_profile_id).filter(Boolean));
     return {
       events: (eventsResult.data ?? []) as SitemapRecord[],
       fighters: (fightersResult.data ?? []) as SitemapRecord[],
       manualFighters: (manualResult.data ?? []) as SitemapRecord[],
-      professionals: Array.from(professionalMap.values()),
-      businessListings: (businessListingsResult.data ?? []) as SitemapRecord[],
+      professionals: Array.from(professionalMap.values()).filter((profile) => !upgradedProfileIds.has(profile.id)),
+      businessListings,
     };
   } catch {
     return empty;

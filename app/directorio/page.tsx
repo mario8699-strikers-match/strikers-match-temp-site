@@ -2,7 +2,7 @@ import { DirectoryPageClient } from '@/components/DirectoryPageClient';
 import { StructuredData } from '@/components/StructuredData';
 import { absoluteUrl } from '@/lib/seo';
 import { getPublicDirectoryForPage } from '@/lib/seoData';
-import { directoryListingPublicPath } from '@/lib/publicUrls';
+import { directoryListingPublicPath, professionalPublicPath } from '@/lib/publicUrls';
 
 export const revalidate = 300;
 
@@ -13,7 +13,7 @@ export default async function DirectoryPage() {
     '@type': 'ItemList',
     name: 'Directorio internacional de deportes de combate',
     itemListElement: [
-      ...profiles.map((profile) => ({ name: profile.full_name, path: `/professionals/${profile.id}` })),
+      ...profiles.map((profile) => ({ name: profile.full_name, path: professionalPublicPath(profile) })),
       ...listings.map((listing) => ({ name: listing.title, path: directoryListingPublicPath(listing) })),
     ].map((entry, index) => ({
       '@type': 'ListItem',

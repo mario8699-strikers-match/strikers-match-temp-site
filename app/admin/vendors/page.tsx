@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { adminService } from '@/services/adminService';
+import { professionalPublicPath } from '@/lib/publicUrls';
 import { VENDOR_ROLES } from '@/types';
 import type { Profile } from '@/types';
 
@@ -102,7 +103,7 @@ export default function AdminVendorsPage() {
             <div key={p.id} className="bg-white border border-zinc-200 p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <Link href={`/professionals/${p.id}`} className="font-bold text-[#C0001E] truncate hover:underline block">
+                  <Link href={professionalPublicPath(p)} className="font-bold text-[#C0001E] truncate hover:underline block">
                     {p.full_name}
                   </Link>
                   <p className="text-xs text-zinc-500 truncate">{p.email}</p>
@@ -154,7 +155,7 @@ export default function AdminVendorsPage() {
               {filtered.map((p) => (
                 <tr key={p.id} className="hover:bg-zinc-50">
                   <td className="px-4 py-3 font-bold text-[#C0001E] whitespace-nowrap">
-                    <Link href={`/professionals/${p.id}`} className="hover:underline">
+                    <Link href={professionalPublicPath(p)} className="hover:underline">
                       {p.full_name}
                     </Link>
                   </td>

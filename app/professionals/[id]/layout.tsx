@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { permanentRedirect } from 'next/navigation';
 import { StructuredData } from '@/components/StructuredData';
+import { directoryListingPublicPath, isUuidIdentifier, professionalPublicPath } from '@/lib/publicUrls';
 import { absoluteUrl, pageMetadata, truncateDescription } from '@/lib/seo';
-import { getPublicProfessionalSeo } from '@/lib/seoData';
+import { getPublicBusinessListingForProfessional, getPublicProfessionalSeo } from '@/lib/seoData';
 
 interface ProfessionalLayoutProps {
   children: React.ReactNode;
@@ -51,10 +53,21 @@ export async function generateMetadata({ params }: Omit<ProfessionalLayoutProps,
     });
   }
 
+  const listing = await getPublicBusinessListingForProfessional(profile.id);
+  if (listing) {
+    return pageMetadata({
+      title: listing.title,
+      description: truncateDescription(listing.description || `${listing.title}, perfil profesional en Strikers Match.`),
+      path: directoryListingPublicPath(listing),
+      image: listing.image_url,
+      type: 'profile',
+    });
+  }
+
   return pageMetadata({
     title: `${profile.full_name} — ${roleLabel(profile.role)}`,
     description: description(profile),
-    path: `/professionals/${id}`,
+    path: professionalPublicPath(profile),
     image: profile.photo_url,
     type: 'profile',
   });
@@ -65,7 +78,11 @@ export default async function ProfessionalLayout({ children, params }: Professio
   const profile = await getPublicProfessionalSeo(id);
   if (!profile) return children;
 
-  const profileUrl = absoluteUrl(`/professionals/${id}`);
+  const listing = await getPublicBusinessListingForProfessional(profile.id);
+  if (listing) permanentRedirect(directoryListingPublicPath(listing));
+  if (isUuidIdentifier(id)) permanentRedirect(professionalPublicPath(profile));
+
+  const profileUrl = absoluteUrl(professionalPublicPath(profile));
   const entityType = profile.role === 'gyms_academies' || profile.role === 'local_business'
     ? 'Organization'
     : 'Person';

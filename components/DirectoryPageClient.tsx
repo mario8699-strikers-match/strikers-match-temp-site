@@ -8,7 +8,7 @@ import { Footer } from '@/components/Footer';
 import { Pagination } from '@/components/Pagination';
 import { supabase } from '@/lib/supabaseClient';
 import { getCountryOptions } from '@/lib/countries';
-import { directoryListingPublicPath } from '@/lib/publicUrls';
+import { directoryListingPublicPath, professionalPublicPath } from '@/lib/publicUrls';
 import { authService } from '@/services/authService';
 import { BUSINESS_LISTING_CATEGORIES, directoryService } from '@/services/directoryService';
 import { VENDOR_ROLES } from '@/types';
@@ -68,6 +68,7 @@ function mergeProfiles(primary: PublicProfileCard[], secondary: PublicProfileCar
 function toPublicProfileCard(profile: Profile): PublicProfileCard {
   return {
     id: profile.id,
+    slug: profile.slug ?? profile.id,
     full_name: profile.full_name,
     role: profile.role,
     additional_roles: profile.additional_roles,
@@ -155,12 +156,12 @@ export function DirectoryPageClient({ initialListings, initialProfiles }: Direct
         directoryService.getPublished(),
         supabase
           .from('public_profiles')
-          .select('id,full_name,role,additional_roles,city,state,country,bio,instagram,photo_url,promoter_federation_status,is_available,is_banned,created_at,updated_at')
+          .select('id,full_name,role,additional_roles,city,state,country,bio,instagram,photo_url,promoter_federation_status,is_available,is_banned,created_at,updated_at,slug')
           .in('role', VENDOR_ROLES)
           .order('created_at', { ascending: false }),
         supabase
           .from('public_profiles')
-          .select('id,full_name,role,additional_roles,city,state,country,bio,instagram,photo_url,promoter_federation_status,is_available,is_banned,created_at,updated_at')
+          .select('id,full_name,role,additional_roles,city,state,country,bio,instagram,photo_url,promoter_federation_status,is_available,is_banned,created_at,updated_at,slug')
           .overlaps('additional_roles', VENDOR_ROLES)
           .order('created_at', { ascending: false }),
       ]);
@@ -168,10 +169,15 @@ export function DirectoryPageClient({ initialListings, initialProfiles }: Direct
       const currentProfile = session?.profile ?? null;
       setProfile(currentProfile);
       setListings(data ?? []);
-      setServiceProfiles(mergeProfiles(
-        (primaryProfiles.data as PublicProfileCard[] | null) ?? [],
-        (additionalProfiles.data as PublicProfileCard[] | null) ?? []
-      ));
+      const upgradedProfileIds = new Set(
+        (data ?? []).map((listing) => listing.source_profile_id).filter(Boolean),
+      );
+      setServiceProfiles(
+        mergeProfiles(
+          (primaryProfiles.data as PublicProfileCard[] | null) ?? [],
+          (additionalProfiles.data as PublicProfileCard[] | null) ?? [],
+        ).filter((serviceProfile) => !upgradedProfileIds.has(serviceProfile.id)),
+      );
       setSelectedServiceRoles(
         ((currentProfile?.additional_roles ?? []).filter((role) => VENDOR_ROLES.includes(role)) as UserRole[])
       );
@@ -767,7 +773,7 @@ export function DirectoryPageClient({ initialListings, initialProfiles }: Direct
               {pageEntries.map((entry) => (
                 entry.kind === 'profile' ? (
                   <article key={`profile-${entry.profile.id}`} className="flex h-full flex-col border border-zinc-200 bg-white p-5">
-                    <Link href={`/professionals/${entry.profile.id}`} className="group flex items-start gap-4">
+                    <Link href={professionalPublicPath(entry.profile)} className="group flex items-start gap-4">
                       {entry.profile.photo_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={entry.profile.photo_url} alt={entry.profile.full_name} className="h-16 w-16 shrink-0 object-cover" />
@@ -808,7 +814,7 @@ export function DirectoryPageClient({ initialListings, initialProfiles }: Direct
                           {t('gallery.contact.instagram')}
                         </a>
                       )}
-                      <Link href={`/professionals/${entry.profile.id}`} className="bg-zinc-900 px-3 py-2 text-xs font-bold uppercase tracking-widest text-white">
+                      <Link href={professionalPublicPath(entry.profile)} className="bg-zinc-900 px-3 py-2 text-xs font-bold uppercase tracking-widest text-white">
                         {t('gallery.contact.viewProfile')}
                       </Link>
                     </div>

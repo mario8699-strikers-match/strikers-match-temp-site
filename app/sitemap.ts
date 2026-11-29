@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/seo';
 import { getSitemapRecords } from '@/lib/seoData';
-import { directoryListingPublicPath, eventPublicPath, fighterPublicPath, manualFighterPublicPath } from '@/lib/publicUrls';
+import { directoryListingPublicPath, eventPublicPath, fighterPublicPath, manualFighterPublicPath, professionalPublicPath } from '@/lib/publicUrls';
 
 // Public records change independently of deployments, so the sitemap must not
 // be frozen to whichever rows existed during the last build.
@@ -49,7 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
     ...records.professionals.map((profile) => ({
-      url: `${SITE_URL}/professionals/${profile.id}`,
+      url: `${SITE_URL}${professionalPublicPath(profile)}`,
       lastModified: modified(profile),
       changeFrequency: 'monthly' as const,
       priority: 0.6,

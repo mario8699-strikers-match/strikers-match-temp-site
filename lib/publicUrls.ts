@@ -23,3 +23,7 @@ export function manualFighterPublicPath(fighter: PublicRecord) {
 export function directoryListingPublicPath(listing: PublicRecord) {
   return `/directorio/${publicIdentifier(listing)}`;
 }
+
+export function professionalPublicPath(profile: PublicRecord) {
+  return `/professionals/${publicIdentifier(profile)}`;
+}

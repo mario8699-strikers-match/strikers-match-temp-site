@@ -7,6 +7,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { isUuidIdentifier, professionalPublicPath } from '@/lib/publicUrls';
 import { supabase } from '@/lib/supabaseClient';
 import { authService } from '@/services/authService';
 import { VENDOR_ROLES } from '@/types';
@@ -33,8 +34,8 @@ export default function ProfessionalDetailPage() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [viewerRole, setViewerRole] = useState<string | null>(null);
   const [neighbors, setNeighbors] = useState<{
-    prev: { id: string; name: string } | null;
-    next: { id: string; name: string } | null;
+    prev: { id: string; slug: string; name: string } | null;
+    next: { id: string; slug: string; name: string } | null;
   }>({ prev: null, next: null });
 
   useEffect(() => {
@@ -44,8 +45,8 @@ export default function ProfessionalDetailPage() {
     Promise.all([
       supabase
         .from('public_profiles')
-        .select('id,full_name,role,additional_roles,city,state,country,bio,instagram,photo_url,promoter_federation_status,is_available,is_banned,created_at,updated_at')
-        .eq('id', id)
+        .select('id,full_name,role,additional_roles,city,state,country,bio,instagram,photo_url,promoter_federation_status,is_available,is_banned,created_at,updated_at,slug')
+        .eq(isUuidIdentifier(id) ? 'id' : 'slug', id)
         .single(),
       authService.getSession(),
     ]).then(([{ data, error }, { data: session }]) => {
@@ -70,7 +71,7 @@ export default function ProfessionalDetailPage() {
         setVendor(p);
         if (viewer) {
           void supabase
-            .rpc('get_professional_contact', { target_profile_id: id })
+            .rpc('get_professional_contact', { target_profile_id: p.id })
             .maybeSingle()
             .then(({ data: contactData }) => {
               if (!cancelled && contactData) setContact(contactData as ProfessionalContact);
@@ -90,36 +91,36 @@ export default function ProfessionalDetailPage() {
     Promise.all([
       supabase
         .from('public_profiles')
-        .select('id, full_name, created_at')
+        .select('id, slug, full_name, created_at')
         .in('role', VENDOR_ROLES)
         .order('created_at', { ascending: false }),
       supabase
         .from('public_profiles')
-        .select('id, full_name, created_at')
+        .select('id, slug, full_name, created_at')
         .overlaps('additional_roles', VENDOR_ROLES)
         .order('created_at', { ascending: false }),
     ]).then(([primary, additional]) => {
         if (cancelled) return;
-        const byId = new Map<string, { id: string; full_name: string | null; created_at: string }>();
-        ([...(primary.data ?? []), ...(additional.data ?? [])] as Array<{ id: string; full_name: string | null; created_at: string }>).forEach((item) => {
+        const byId = new Map<string, { id: string; slug: string; full_name: string | null; created_at: string }>();
+        ([...(primary.data ?? []), ...(additional.data ?? [])] as Array<{ id: string; slug: string; full_name: string | null; created_at: string }>).forEach((item) => {
           byId.set(item.id, item);
         });
         const list = Array.from(byId.values()).sort((a, b) => b.created_at.localeCompare(a.created_at));
-        const idx = list.findIndex((p) => p.id === id);
+        const idx = list.findIndex((p) => p.id === vendor?.id);
         if (idx < 0) {
           setNeighbors({ prev: null, next: null });
           return;
         }
         const prev = idx > 0
-          ? { id: list[idx - 1].id, name: list[idx - 1].full_name ?? t('gallery.professionalDetail.previous') }
+          ? { id: list[idx - 1].id, slug: list[idx - 1].slug, name: list[idx - 1].full_name ?? t('gallery.professionalDetail.previous') }
           : null;
         const next = idx < list.length - 1
-          ? { id: list[idx + 1].id, name: list[idx + 1].full_name ?? t('gallery.professionalDetail.next') }
+          ? { id: list[idx + 1].id, slug: list[idx + 1].slug, name: list[idx + 1].full_name ?? t('gallery.professionalDetail.next') }
           : null;
         setNeighbors({ prev, next });
       });
     return () => { cancelled = true; };
-  }, [id, t]);
+  }, [id, t, vendor?.id]);
 
   // Union of primary role + any additional vendor roles (deduped, primary first).
   const allRoles = vendor
@@ -311,7 +312,7 @@ export default function ProfessionalDetailPage() {
               <nav className="mt-10 pt-6 border-t border-zinc-200 grid grid-cols-2 gap-3">
                 {neighbors.prev ? (
                   <Link
-                    href={`/professionals/${neighbors.prev.id}`}
+                    href={professionalPublicPath(neighbors.prev)}
                     className="group flex flex-col items-start gap-1 p-4 border border-zinc-200 hover:border-[#C0001E] transition-colors"
                   >
                     <span className="text-xs font-bold uppercase tracking-widest text-zinc-400 group-hover:text-[#C0001E]">← {t('gallery.professionalDetail.previous')}</span>
@@ -320,7 +321,7 @@ export default function ProfessionalDetailPage() {
                 ) : <span />}
                 {neighbors.next ? (
                   <Link
-                    href={`/professionals/${neighbors.next.id}`}
+                    href={professionalPublicPath(neighbors.next)}
                     className="group flex flex-col items-end gap-1 p-4 border border-zinc-200 hover:border-[#C0001E] transition-colors text-right"
                   >
                     <span className="text-xs font-bold uppercase tracking-widest text-zinc-400 group-hover:text-[#C0001E]">{t('gallery.professionalDetail.next')} →</span>

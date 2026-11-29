@@ -62,6 +62,7 @@ export const ROLE_ALLOWED_ACTIONS: Record<string, PaidAction[]> = {
 // Profile stored in the "profiles" table
 export interface Profile {
   id: string;
+  slug?: string | null;
   full_name: string;
   email: string;
   role: UserRole;
@@ -508,6 +509,7 @@ export type BusinessListingStatus =
 export interface BusinessListing {
   id: string;
   owner_profile_id: string | null;
+  source_profile_id: string | null;
   slug: string;
   title: string;
   category: BusinessListingCategory;
