@@ -8,8 +8,9 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { ManualFighterManager } from '@/components/ManualFighterManager';
 import { authService } from '@/services/authService';
+import { directoryService } from '@/services/directoryService';
 import { VENDOR_ROLES } from '@/types';
-import type { Profile, UserRole } from '@/types';
+import type { BusinessListing, Profile, UserRole } from '@/types';
 
 export default function VendorProfilePage() {
   const { t } = useTranslation('common');
@@ -18,6 +19,7 @@ export default function VendorProfilePage() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [openGymRoster, setOpenGymRoster] = useState(false);
+  const [businessPage, setBusinessPage] = useState<BusinessListing | null>(null);
 
   const [fullName, setFullName] = useState('');
   const [city, setCity] = useState('');
@@ -47,6 +49,11 @@ export default function VendorProfilePage() {
       setInstagram(p.instagram ?? '');
       setIsAvailable(p.is_available ?? true);
       setAdditionalRoles((p.additional_roles ?? []).filter((r) => r !== p.role));
+      void directoryService.getMine(p.id).then(({ data: listings }) => {
+        setBusinessPage(
+          listings?.find((listing) => listing.source_profile_id === p.id) ?? listings?.[0] ?? null,
+        );
+      });
     });
   }, []);
 
@@ -170,6 +177,16 @@ export default function VendorProfilePage() {
             <span className="inline-flex items-center text-xs font-bold uppercase tracking-widest px-2 py-1 bg-zinc-100 text-zinc-700">
               {t(`vendorProfile.roles.${profile.role}`, { defaultValue: profile.role })}
             </span>
+          </div>
+          <div className="mt-5 border border-zinc-200 bg-zinc-50 p-4">
+            <p className="text-sm font-bold text-zinc-900">{t('vendorProfile.businessPageTitle')}</p>
+            <p className="mt-1 text-xs leading-relaxed text-zinc-600">{t('vendorProfile.businessPageHelp')}</p>
+            <Link
+              href={businessPage ? `/directorio?edit=${encodeURIComponent(businessPage.id)}` : '/directorio'}
+              className="mt-3 inline-flex min-h-10 items-center bg-zinc-900 px-4 py-2 text-xs font-bold uppercase tracking-widest text-white hover:bg-[#C0001E]"
+            >
+              {businessPage ? t('vendorProfile.businessPageEdit') : t('vendorProfile.businessPageCreate')}
+            </Link>
           </div>
         </div>
 

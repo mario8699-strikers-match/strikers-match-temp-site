@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { getCountryName } from '@/lib/countries';
+import { authService } from '@/services/authService';
 import { directoryService } from '@/services/directoryService';
 import type { PublicBusinessListingSeo } from '@/lib/seoData';
 import type { DirectoryEngagementEventType } from '@/types';
@@ -16,6 +17,7 @@ interface DirectoryBusinessDetailProps {
 
 export function DirectoryBusinessDetail({ listing }: DirectoryBusinessDetailProps) {
   const { t, i18n } = useTranslation('gallery');
+  const hasUploadedGallery = listing.media.length > 0;
   const images = useMemo(() => {
     if (listing.media.length > 0) return listing.media;
     if (!listing.image_url) return [];
@@ -35,10 +37,15 @@ export function DirectoryBusinessDetail({ listing }: DirectoryBusinessDetailProp
     images.find((image) => image.is_cover)?.image_url ?? images[0]?.image_url ?? null,
   );
   const [copied, setCopied] = useState(false);
+  const [canEdit, setCanEdit] = useState(false);
 
   useEffect(() => {
     void directoryService.trackEngagement(listing.id, 'profile_view');
-  }, [listing.id]);
+    void authService.getSession().then(({ data }) => {
+      const viewer = data?.profile;
+      setCanEdit(viewer?.id === listing.owner_profile_id || viewer?.role === 'admin');
+    });
+  }, [listing.id, listing.owner_profile_id]);
 
   const track = (eventType: DirectoryEngagementEventType) => {
     void directoryService.trackEngagement(listing.id, eventType);
@@ -74,17 +81,31 @@ export function DirectoryBusinessDetail({ listing }: DirectoryBusinessDetailProp
           <Link href="/directorio" className="text-xs font-bold uppercase tracking-widest text-zinc-500 hover:text-[#C0001E]">
             ← {t('gallery.businessDetail.back')}
           </Link>
-          <button type="button" onClick={share} className="border border-zinc-300 px-4 py-2 text-xs font-bold uppercase tracking-widest hover:border-zinc-900">
-            {copied ? t('gallery.businessDetail.copied') : t('gallery.businessDetail.share')}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {canEdit && (
+              <Link
+                href={`/directorio?edit=${encodeURIComponent(listing.id)}`}
+                className="bg-zinc-950 px-4 py-2 text-xs font-bold uppercase tracking-widest text-white hover:bg-[#C0001E]"
+              >
+                {t('gallery.myListings.edit')}
+              </Link>
+            )}
+            <button type="button" onClick={share} className="border border-zinc-300 px-4 py-2 text-xs font-bold uppercase tracking-widest hover:border-zinc-900">
+              {copied ? t('gallery.businessDetail.copied') : t('gallery.businessDetail.share')}
+            </button>
+          </div>
         </div>
 
         <article className="overflow-hidden border border-zinc-200 bg-white">
           <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr]">
-            <section className="bg-zinc-950">
+            <section className={hasUploadedGallery ? 'bg-zinc-950' : 'bg-zinc-100'}>
               {selectedImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={selectedImage} alt={listing.title} className="h-[340px] w-full object-cover sm:h-[500px]" />
+                <img
+                  src={selectedImage}
+                  alt={listing.title}
+                  className={`h-[340px] w-full sm:h-[500px] ${hasUploadedGallery ? 'object-cover' : 'object-contain p-8 sm:p-12'}`}
+                />
               ) : (
                 <div className="flex h-[340px] items-center justify-center px-8 text-center sm:h-[500px]">
                   <span className="text-xs font-bold uppercase tracking-[0.3em] text-zinc-500">{t(`gallery.categories.${listing.category}`)}</span>

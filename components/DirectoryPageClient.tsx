@@ -114,6 +114,7 @@ export function DirectoryPageClient({ initialListings, initialProfiles }: Direct
   const [removedMediaIds, setRemovedMediaIds] = useState<string[]>([]);
   const [coverMediaId, setCoverMediaId] = useState<string | null>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
+  const deepLinkHandledRef = useRef(false);
 
   useEffect(() => {
     document.title = `${t('gallery.title')} | Strikers Match`;
@@ -338,6 +339,51 @@ export function DirectoryPageClient({ initialListings, initialProfiles }: Direct
     setFormOpen(false);
     setSubmitError(null);
   };
+
+  useEffect(() => {
+    if (deepLinkHandledRef.current || myListings.length === 0) return;
+    const listingId = new URLSearchParams(window.location.search).get('edit');
+    if (!listingId) return;
+    const listing = myListings.find((item) => item.id === listingId);
+    if (!listing) return;
+
+    deepLinkHandledRef.current = true;
+    const frame = window.requestAnimationFrame(() => {
+      setSubmitError(null);
+      setSubmitSuccess(false);
+      setEditingListing(listing);
+      setForm({
+        title: listing.title,
+        category: listing.category,
+        description: listing.description ?? '',
+        city: listing.city ?? '',
+        state: listing.state ?? '',
+        country_code: listing.country_code ?? '',
+        address_line1: listing.address_line1 ?? '',
+        postal_code: listing.postal_code ?? '',
+        google_maps_url: listing.google_maps_url ?? '',
+        service_area: listing.service_area ?? '',
+        phone: listing.phone ?? '',
+        email: listing.email ?? '',
+        website_url: listing.website_url ?? '',
+        booking_url: listing.booking_url ?? '',
+        instagram: listing.instagram ?? '',
+        services: (listing.services ?? []).join('\n'),
+      });
+      setImageFiles([]);
+      setRemovedMediaIds([]);
+      setFormOpen(true);
+
+      void directoryService.getMedia(listing.id).then(({ data, error }) => {
+        if (error) setSubmitError(error);
+        const rows = data ?? [];
+        setExistingMedia(rows);
+        setCoverMediaId(rows.find((item) => item.is_cover)?.id ?? rows[0]?.id ?? null);
+        window.requestAnimationFrame(() => document.getElementById('directory-business-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [myListings]);
 
   const moveExistingImage = (index: number, direction: -1 | 1) => {
     setExistingMedia((current) => {
