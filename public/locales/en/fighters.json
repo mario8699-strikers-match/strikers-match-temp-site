@@ -2,6 +2,13 @@
   "fighters": {
     "title": "Fighters",
     "subtitle": "Explore registered fighters on the platform",
+    "womenSection": {
+      "entry": "Women fighters",
+      "back": "All fighters",
+      "title": "Women fighters",
+      "subtitle": "Discover women competing across combat sports worldwide.",
+      "empty": "No women fighters are currently listed"
+    },
     "loading": "Loading fighters...",
     "empty": "No fighters registered",
     "verified": "Verified",

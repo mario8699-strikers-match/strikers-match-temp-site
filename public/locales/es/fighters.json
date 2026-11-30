@@ -2,6 +2,13 @@
   "fighters": {
     "title": "Atletas",
     "subtitle": "Explora los atletas registrados en la plataforma",
+    "womenSection": {
+      "entry": "Mujeres peleadoras",
+      "back": "Todos los atletas",
+      "title": "Mujeres peleadoras",
+      "subtitle": "Descubre mujeres que compiten en deportes de combate alrededor del mundo.",
+      "empty": "Actualmente no hay mujeres peleadoras publicadas"
+    },
     "loading": "Cargando atletas...",
     "empty": "No hay atletas registrados",
     "verified": "Verificado",

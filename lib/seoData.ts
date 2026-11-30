@@ -132,6 +132,29 @@ function getPublicClient() {
   });
 }
 
+function getInternalServerClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceRoleKey) return null;
+
+  return createClient(url, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}
+
+function isFemaleDivision(value: string | null | undefined): boolean {
+  const normalized = value
+    ?.trim()
+    .toLocaleLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+  return normalized === 'female'
+    || normalized === 'femenino'
+    || normalized === 'feminino'
+    || normalized === 'mujer'
+    || normalized === 'женский';
+}
+
 export const getPublicEventSeo = cache(async (identifier: string): Promise<PublicEventSeo | null> => {
   const client = getPublicClient();
   if (!client) return null;
@@ -314,6 +337,40 @@ export const getPublicFightersForPage = cache(async (): Promise<{
         ...fighter,
         discipline_records: manualRecords.filter((record) => record.manual_fighter_id === fighter.id),
       })),
+    };
+  } catch {
+    return { registered: [], manual: [] };
+  }
+});
+
+export const getPublicWomenFightersForPage = cache(async (): Promise<{
+  registered: FighterWithProfile[];
+  manual: ManualFighterWithCreator[];
+}> => {
+  const internalClient = getInternalServerClient();
+  if (!internalClient) return { registered: [], manual: [] };
+
+  try {
+    const [publicFighters, registeredGenderResult, manualGenderResult] = await Promise.all([
+      getPublicFightersForPage(),
+      internalClient.from('fighters').select('id,gender_division'),
+      internalClient.from('manual_fighters').select('id,gender_division'),
+    ]);
+
+    if (registeredGenderResult.error || manualGenderResult.error) {
+      return { registered: [], manual: [] };
+    }
+
+    const registeredIds = new Set((registeredGenderResult.data ?? [])
+      .filter((fighter) => isFemaleDivision(fighter.gender_division))
+      .map((fighter) => fighter.id));
+    const manualIds = new Set((manualGenderResult.data ?? [])
+      .filter((fighter) => isFemaleDivision(fighter.gender_division))
+      .map((fighter) => fighter.id));
+
+    return {
+      registered: publicFighters.registered.filter((fighter) => registeredIds.has(fighter.id)),
+      manual: publicFighters.manual.filter((fighter) => manualIds.has(fighter.id)),
     };
   } catch {
     return { registered: [], manual: [] };

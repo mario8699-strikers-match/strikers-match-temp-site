@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { Fragment, useEffect, useState, useCallback, useMemo, type FormEvent } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
@@ -52,9 +53,10 @@ export type FighterDirectoryEntry =
 
 interface FightersPageClientProps {
   initialEntries: FighterDirectoryEntry[];
+  directoryVariant?: 'all' | 'women';
 }
 
-export function FightersPageClient({ initialEntries }: FightersPageClientProps) {
+export function FightersPageClient({ initialEntries, directoryVariant = 'all' }: FightersPageClientProps) {
   const { t, i18n } = useTranslation(['fighters', 'events']);
   const router = useRouter();
   const pathname = usePathname();
@@ -76,6 +78,17 @@ export function FightersPageClient({ initialEntries }: FightersPageClientProps) 
   const selectedCountry = searchParams.get('country')?.toUpperCase() ?? '';
 
   const loadAll = useCallback(async () => {
+    if (directoryVariant === 'women') {
+      setEntries(initialEntries);
+      const registeredIds = initialEntries
+        .filter((entry): entry is Extract<FighterDirectoryEntry, { kind: 'registered' }> => entry.kind === 'registered')
+        .map((entry) => entry.data.id);
+      const { data: counts } = await fighterFollowService.getFollowerCounts(registeredIds);
+      setFollowerCounts(counts ?? {});
+      setLoading(false);
+      return;
+    }
+
     const registeredPromise = filter === 'available'
       ? fighterService.getAvailable()
       : fighterService.getAll();
@@ -105,7 +118,7 @@ export function FightersPageClient({ initialEntries }: FightersPageClientProps) 
     } finally {
       setLoading(false);
     }
-  }, [filter]);
+  }, [directoryVariant, filter, initialEntries]);
 
   useEffect(() => {
     void loadAll();
@@ -113,6 +126,7 @@ export function FightersPageClient({ initialEntries }: FightersPageClientProps) 
 
   // Supabase Realtime: auto-refresh when availability changes
   useEffect(() => {
+    if (directoryVariant === 'women') return;
     const channel = supabase
       .channel('fighters-list-realtime')
       .on(
@@ -141,7 +155,7 @@ export function FightersPageClient({ initialEntries }: FightersPageClientProps) 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [loadAll]);
+  }, [directoryVariant, loadAll]);
 
   const goTo = (entry: FighterDirectoryEntry) => {
     if (entry.kind === 'manual') {
@@ -167,6 +181,7 @@ export function FightersPageClient({ initialEntries }: FightersPageClientProps) 
     return entries.filter((entry) => {
       const disciplines = entryDisciplines(entry);
       const experienceLevel = entry.data.experience_level ?? 'amateur';
+      if (filter === 'available' && !entry.data.is_available) return false;
       if (competitionLevel === 'pro' && experienceLevel !== 'pro') return false;
       if (competitionLevel === 'amateur' && experienceLevel === 'pro') return false;
       if (selectedDisciplines.length > 0
@@ -194,7 +209,7 @@ export function FightersPageClient({ initialEntries }: FightersPageClientProps) 
       if (countryComparison !== 0) return countryComparison;
       return entryName(entryA).localeCompare(entryName(entryB), i18n.resolvedLanguage, { sensitivity: 'base' });
     });
-  }, [competitionLevel, entries, i18n.resolvedLanguage, searchQuery, selectedCountry, selectedDisciplines, t]);
+  }, [competitionLevel, entries, filter, i18n.resolvedLanguage, searchQuery, selectedCountry, selectedDisciplines, t]);
 
   const totalPages = Math.ceil(filteredEntries.length / PAGE_SIZE);
   const pageEntries = useMemo(
@@ -246,9 +261,11 @@ export function FightersPageClient({ initialEntries }: FightersPageClientProps) 
             <div className="max-w-3xl">
               <p className="mb-3 text-sm font-black uppercase tracking-[0.28em] text-[#F01835]">Strikers Match</p>
               <h1 className="font-display text-[clamp(3.5rem,9vw,7.5rem)] font-black uppercase leading-[0.78] tracking-[-0.035em]">
-                {t('fighters.title')}
+                {t(directoryVariant === 'women' ? 'fighters.womenSection.title' : 'fighters.title')}
               </h1>
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-zinc-300 sm:text-lg">{t('fighters.subtitle')}</p>
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-zinc-300 sm:text-lg">
+                {t(directoryVariant === 'women' ? 'fighters.womenSection.subtitle' : 'fighters.subtitle')}
+              </p>
             </div>
 
             <form onSubmit={runSearch} className="mt-8 flex max-w-4xl flex-col gap-2 sm:flex-row">
@@ -272,25 +289,34 @@ export function FightersPageClient({ initialEntries }: FightersPageClientProps) 
 
         <section className="bg-zinc-950 text-white">
           <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-2 border border-white/10 sm:max-w-md">
-              {(['all', 'available'] as const).map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  aria-pressed={filter === f}
-                  onClick={() => {
-                    if (filter === f) return;
-                    setPage(1);
-                    setLoading(true);
-                    setFilter(f);
-                  }}
-                  className={`min-h-14 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] transition-colors ${filter === f
-                    ? 'bg-[#C0001E] text-white'
-                    : 'bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-white'}`}
-                >
-                  {t(`fighters.filter.${f}`)}
-                </button>
-              ))}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="grid grid-cols-2 border border-white/10 sm:w-full sm:max-w-md">
+                {(['all', 'available'] as const).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    aria-pressed={filter === f}
+                    onClick={() => {
+                      if (filter === f) return;
+                      setPage(1);
+                      setLoading(true);
+                      setFilter(f);
+                    }}
+                    className={`min-h-14 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] transition-colors ${filter === f
+                      ? 'bg-[#C0001E] text-white'
+                      : 'bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-white'}`}
+                  >
+                    {t(`fighters.filter.${f}`)}
+                  </button>
+                ))}
+              </div>
+              <Link
+                href={directoryVariant === 'women' ? '/fighters' : '/fighters/women'}
+                className="inline-flex min-h-14 items-center justify-center border border-[#C0001E] bg-zinc-950 px-5 py-3 text-sm font-black uppercase tracking-[0.12em] text-white transition hover:bg-[#C0001E]"
+              >
+                <span className="mr-2 text-lg" aria-hidden="true">♀</span>
+                {t(directoryVariant === 'women' ? 'fighters.womenSection.back' : 'fighters.womenSection.entry')}
+              </Link>
             </div>
 
             <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(220px,0.32fr)_minmax(0,0.68fr)]">
@@ -376,7 +402,11 @@ export function FightersPageClient({ initialEntries }: FightersPageClientProps) 
           <div className="border border-white/10 bg-zinc-900/60 py-24 text-center text-sm text-zinc-400">{t('fighters.loading')}</div>
         ) : filteredEntries.length === 0 ? (
           <div className="border border-dashed border-white/15 bg-zinc-900/40 py-24 text-center">
-            <p className="text-sm text-zinc-400">{searchQuery ? t('fighters.search.empty') : t('fighters.empty')}</p>
+            <p className="text-sm text-zinc-400">
+              {searchQuery
+                ? t('fighters.search.empty')
+                : t(directoryVariant === 'women' ? 'fighters.womenSection.empty' : 'fighters.empty')}
+            </p>
           </div>
         ) : (
           <>
