@@ -99,6 +99,7 @@ export default function FighterProfilePage() {
   const [mediaDraft, setMediaDraft] = useState<FighterMediaDraftItem[]>([]);
   const [isAvailable, setIsAvailable] = useState(true);
   const [availableToTravelInternationally, setAvailableToTravelInternationally] = useState(false);
+  const [openToBrandCollaborations, setOpenToBrandCollaborations] = useState(false);
   const [shortNotice, setShortNotice] = useState(false);
   const [experienceLevel, setExperienceLevel] = useState<'amateur' | 'pro'>('amateur');
   const [availableFrom, setAvailableFrom] = useState('');
@@ -171,6 +172,7 @@ export default function FighterProfilePage() {
     setMediaDraft(mediaDraftFromLinks(f.media_links));
     setIsAvailable(f.is_available);
     setAvailableToTravelInternationally(f.available_to_travel_internationally ?? false);
+    setOpenToBrandCollaborations(f.open_to_brand_collaborations ?? false);
     setShortNotice(f.short_notice_ready);
     setExperienceLevel(f.experience_level ?? 'amateur');
     setAvailableFrom(f.available_from ?? '');
@@ -352,6 +354,7 @@ export default function FighterProfilePage() {
       record_losses: primaryRecord.losses,
       record_draws: primaryRecord.draws,
       is_available: isAvailable,
+      open_to_brand_collaborations: openToBrandCollaborations,
       short_notice_ready: shortNotice,
       experience_level: experienceLevel,
       available_from: availableFrom || null,
@@ -654,6 +657,15 @@ export default function FighterProfilePage() {
                 </span>
               </div>
               <div>
+                <p className="text-xs font-bold tracking-widest uppercase mb-1" style={{ color:'#9A9A9A' }}>{t('fighters.accountProfile.brandCollaborations')}</p>
+                <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 ${fighter.open_to_brand_collaborations ? 'bg-violet-50 text-violet-700' : 'bg-zinc-100 text-zinc-500'}`}>
+                  {fighter.open_to_brand_collaborations && <span aria-hidden="true">✓</span>}
+                  {fighter.open_to_brand_collaborations
+                    ? t('fighters.accountProfile.openToBrandCollaborations')
+                    : t('fighters.accountProfile.notOpenToBrandCollaborations')}
+                </span>
+              </div>
+              <div>
                 <p className="text-xs font-bold tracking-widest uppercase mb-1" style={{ color:'#9A9A9A' }}>{t('fighters.accountProfile.shortNotice')}</p>
                 <span className={`text-xs font-semibold px-2 py-1 ${fighter.short_notice_ready ? 'bg-amber-50 text-amber-700' : 'bg-zinc-100 text-zinc-500'}`}>
                   {fighter.short_notice_ready ? t('fighters.accountProfile.ready') : t('fighters.accountProfile.no')}
@@ -887,6 +899,20 @@ export default function FighterProfilePage() {
                   className="h-5 w-5 accent-[#C0001E]"
                 />
                 <span>{t('fighters.accountProfile.willingToTravel')}</span>
+              </label>
+            </div>
+
+            {/* Brand collaboration toggle */}
+            <div>
+              <label className="block text-xs font-bold tracking-widest uppercase mb-2" style={{ color:'#5A5A5A' }}>{t('fighters.accountProfile.brandCollaborations')}</label>
+              <label className="flex min-h-12 cursor-pointer items-center gap-3 border border-zinc-300 px-4 py-3 text-sm font-semibold text-zinc-700">
+                <input
+                  type="checkbox"
+                  checked={openToBrandCollaborations}
+                  onChange={(event) => setOpenToBrandCollaborations(event.target.checked)}
+                  className="h-5 w-5 accent-violet-600"
+                />
+                <span>{t('fighters.accountProfile.openToBrandCollaborations')}</span>
               </label>
             </div>
 

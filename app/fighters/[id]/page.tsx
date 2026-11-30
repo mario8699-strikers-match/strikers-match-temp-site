@@ -228,6 +228,7 @@ export default function FighterDetailPage() {
           experienceLevel={fighter.experience_level}
           verified={fighter.verified}
           followerCount={followerCount}
+          openToBrandCollaborations={fighter.open_to_brand_collaborations}
         />
         {Boolean(fighter.media_links?.length) && (
           <div className="mt-6">

@@ -87,6 +87,7 @@
       "recordSelector": "Рекорд по дисциплине",
       "notSpecified": "Не указано",
       "highlights": "Кратко о бойце и достижения",
+      "openToBrandCollaborations": "Открыт к сотрудничеству с брендами",
       "openInstagram": "Открыть Instagram: {{name}}"
     },
     "manualProfile": {
@@ -271,6 +272,9 @@
       "willingToTravel": "Готов к международным поездкам",
       "notWillingToTravel": "Готовность к поездкам не указана",
       "travelSaveError": "Профиль сохранён, но готовность к международным поездкам сохранить не удалось. Попробуйте ещё раз.",
+      "brandCollaborations": "Сотрудничество с брендами",
+      "openToBrandCollaborations": "Открыт к сотрудничеству с брендами",
+      "notOpenToBrandCollaborations": "Готовность к сотрудничеству с брендами не указана",
       "requiredFieldsHelp": "Поля, отмеченные *, обязательны для заполнения публичного профиля бойца.",
       "completeProfileHelp": "Добавьте свое подразделение, дисциплину и запись, чтобы они появились в каталоге.",
       "personalInformation": "Персональная информация",

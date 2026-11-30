@@ -31,6 +31,7 @@ interface FighterProfileHeroProps {
   verified?: boolean;
   roster?: boolean;
   followerCount?: number;
+  openToBrandCollaborations?: boolean;
 }
 
 function initials(name: string) {
@@ -64,6 +65,7 @@ export function FighterProfileHero({
   verified = false,
   roster = false,
   followerCount,
+  openToBrandCollaborations = false,
 }: FighterProfileHeroProps) {
   const { t, i18n } = useTranslation(['fighters', 'events']);
   const language = i18n.resolvedLanguage || i18n.language;
@@ -165,6 +167,12 @@ export function FighterProfileHero({
               <p className="mt-3 text-sm font-semibold uppercase tracking-[0.14em] text-zinc-500">
                 {nationalityName}
               </p>
+            )}
+            {openToBrandCollaborations && (
+              <span className="mt-4 inline-flex items-center gap-2 border border-violet-200 bg-violet-50 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-violet-700">
+                <span aria-hidden="true">✓</span>
+                {t('fighters.profile.openToBrandCollaborations')}
+              </span>
             )}
           </div>
 

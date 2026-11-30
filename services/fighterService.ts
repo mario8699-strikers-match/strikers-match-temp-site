@@ -61,6 +61,19 @@ async function attachBioTranslations(fighters: Fighter[]) {
   }));
 }
 
+async function attachBrandCollaborationPreference(fighter: Fighter) {
+  const { data, error } = await supabase
+    .from('public_fighter_brand_collaboration_preferences')
+    .select('open_to_brand_collaborations')
+    .eq('fighter_id', fighter.id)
+    .maybeSingle();
+  if (error) return fighter;
+  return {
+    ...fighter,
+    open_to_brand_collaborations: data?.open_to_brand_collaborations ?? false,
+  };
+}
+
 export const fighterService = {
   /**
    * Get all fighters. Hidden fighters are always excluded.
@@ -90,7 +103,7 @@ export const fighterService = {
 
       if (error) return { data: null, error: error.message };
       const [fighter] = await attachBioTranslations(await attachMediaLinks(await attachDisciplineRecords([data as Fighter])));
-      return { data: fighter, error: null };
+      return { data: await attachBrandCollaborationPreference(fighter), error: null };
     } catch {
       return { data: null, error: 'An unexpected error occurred.' };
     }

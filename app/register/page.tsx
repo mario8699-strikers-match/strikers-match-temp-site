@@ -27,7 +27,7 @@ function resolveRegisterError(error: string, t: (key: string) => string): string
 }
 
 export default function RegisterPage() {
-  const { t } = useTranslation('auth');
+  const { t, i18n } = useTranslation('auth');
   const { t: tNav } = useTranslation('navigation');
   const { t: tLegal } = useTranslation('legal');
   const nextPath = typeof window === 'undefined'
@@ -112,15 +112,17 @@ export default function RegisterPage() {
     else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = t('auth.errors.emailInvalid');
     if (!formData.password) newErrors.password = t('auth.errors.passwordRequired');
     else if (formData.password.length < 8) newErrors.password = t('auth.errors.passwordMinLength');
-    if (formData.password !== confirmPassword) newErrors.confirmPassword = t('auth.errors.passwordMismatch');
+    if (formData.role !== 'fighter' && formData.password !== confirmPassword) {
+      newErrors.confirmPassword = t('auth.errors.passwordMismatch');
+    }
     if (!formData.role) newErrors.role = t('auth.errors.roleRequired');
     if (formData.role === 'promoter' && !formData.promoter_federation_status) {
       newErrors.promoter_federation_status = t('auth.errors.promoterFederationRequired');
     }
     if (!acceptedTerms) newErrors.terms = tLegal('legal.register.termsRequired');
-    if (!formData.date_of_birth) {
+    if (formData.role !== 'fighter' && !formData.date_of_birth) {
       newErrors.date_of_birth = t('auth.errors.dobRequired');
-    } else {
+    } else if (formData.date_of_birth) {
       const dob = new Date(formData.date_of_birth);
       if (isNaN(dob.getTime()) || dob > new Date()) {
         newErrors.date_of_birth = t('auth.errors.dobInvalid');
@@ -135,11 +137,24 @@ export default function RegisterPage() {
     if (!validate()) return;
     setServerError(null);
     setLoading(true);
-    const { error } = await authService.register(formData);
+    const { data: registration, error } = await authService.register(formData);
     if (error) {
       setLoading(false);
       setServerError(resolveRegisterError(error, t));
       return;
+    }
+
+    if (formData.role === 'fighter' && registration?.user?.id) {
+      // A welcome email is helpful, but it must never turn a successful account
+      // creation into a failed registration if the mail provider is unavailable.
+      await fetch('/api/auth/fighter-welcome', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: registration.user.id,
+          language: (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0],
+        }),
+      }).catch(() => null);
     }
 
     // Supabase may auto-create a session on signUp when email confirmation is
@@ -426,8 +441,8 @@ export default function RegisterPage() {
             {errors.password && <p className="mt-1 text-xs text-red-500">{errors.password}</p>}
           </div>
 
-          {/* Confirm Password */}
-          <div>
+          {/* Fighter signup intentionally uses one password field. */}
+          {formData.role !== 'fighter' && <div>
             <label htmlFor="confirmPassword" className="block text-sm font-medium text-zinc-700 mb-1">
               {t('auth.register.confirmPassword')} <span className="text-[#C0001E]" aria-hidden="true">*</span>
             </label>
@@ -443,10 +458,10 @@ export default function RegisterPage() {
               }`}
             />
             {errors.confirmPassword && <p className="mt-1 text-xs text-red-500">{errors.confirmPassword}</p>}
-          </div>
+          </div>}
 
           {/* City + Phone row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {formData.role !== 'fighter' && <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="city" className="block text-sm font-medium text-zinc-700 mb-1">
                 {t('auth.register.city')}
@@ -474,10 +489,10 @@ export default function RegisterPage() {
                 className="w-full border border-zinc-300 px-3 py-2 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-900 text-sm"
               />
             </div>
-          </div>
+          </div>}
 
           {/* Date of Birth */}
-          <div>
+          {formData.role !== 'fighter' && <div>
             <label htmlFor="date_of_birth" className="block text-sm font-medium text-zinc-700 mb-1">
               {t('auth.register.dateOfBirth')} <span className="text-[#C0001E]" aria-hidden="true">*</span>
             </label>
@@ -493,24 +508,7 @@ export default function RegisterPage() {
               }`}
             />
             {errors.date_of_birth && <p className="mt-1 text-xs text-red-500">{errors.date_of_birth}</p>}
-          </div>
-
-          {/* Gym Name — fighters only */}
-          {formData.role === 'fighter' && (
-            <div>
-              <label htmlFor="gym_name" className="block text-sm font-medium text-zinc-700 mb-1">
-                {t('auth.register.currentGym')}
-              </label>
-              <input
-                id="gym_name"
-                type="text"
-                value={formData.gym_name}
-                onChange={(e) => setFormData({ ...formData, gym_name: e.target.value })}
-                placeholder={t('auth.register.gymPlaceholder')}
-                className="w-full border border-zinc-300 px-3 py-2 text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-1 focus:ring-zinc-900 text-sm"
-              />
-            </div>
-          )}
+          </div>}
 
           {/* Bio + Instagram — professionals only */}
           {isVendorRole && (

@@ -184,6 +184,7 @@ export interface Fighter {
   is_hidden?: boolean;
   nationalities?: string[];
   available_to_travel_internationally?: boolean;
+  open_to_brand_collaborations?: boolean;
   travel_regions?: string[];
   passport_status?: 'unknown' | 'available' | 'unavailable' | 'expired';
   created_at: string;
