@@ -59,20 +59,20 @@ interface FightersPageClientProps {
 export function FightersPageClient({ initialEntries, directoryVariant = 'all' }: FightersPageClientProps) {
   const { t, i18n } = useTranslation(['fighters', 'events']);
   const isWomenDirectory = directoryVariant === 'women';
-  const accentTextClass = isWomenDirectory ? 'text-violet-400' : 'text-[#F01835]';
-  const focusBorderClass = isWomenDirectory ? 'focus:border-violet-500' : 'focus:border-[#F01835]';
+  const accentTextClass = isWomenDirectory ? 'text-violet-300' : 'text-[#F01835]';
+  const focusBorderClass = isWomenDirectory ? 'focus:border-violet-300' : 'focus:border-[#F01835]';
   const primaryButtonClass = isWomenDirectory
-    ? 'bg-violet-700 hover:bg-violet-600'
-    : 'bg-[#C0001E] hover:bg-[#E00025]';
+    ? 'bg-violet-300 text-zinc-950 hover:bg-violet-200'
+    : 'bg-[#C0001E] text-white hover:bg-[#E00025]';
   const activeFilterClass = isWomenDirectory
-    ? 'border-violet-600 bg-violet-700 text-white shadow-[0_8px_24px_rgba(124,58,237,0.28)]'
+    ? 'border-violet-300 bg-violet-300 text-zinc-950 shadow-[0_8px_24px_rgba(196,181,253,0.24)]'
     : 'border-[#C0001E] bg-[#C0001E] text-white shadow-[0_8px_24px_rgba(192,0,30,0.28)]';
   const inactiveFilterClass = isWomenDirectory
-    ? 'border-white/10 bg-zinc-900 text-zinc-200 hover:-translate-y-0.5 hover:border-violet-500 hover:bg-zinc-800'
+    ? 'border-white/10 bg-zinc-900 text-zinc-200 hover:-translate-y-0.5 hover:border-violet-300 hover:bg-zinc-800'
     : 'border-white/10 bg-zinc-900 text-zinc-200 hover:-translate-y-0.5 hover:border-[#C0001E] hover:bg-zinc-800';
   const directoryLinkClass = isWomenDirectory
-    ? 'border-violet-600 bg-zinc-950 hover:bg-violet-700'
-    : 'border-violet-600 bg-violet-700 hover:bg-violet-600';
+    ? 'border-violet-300 bg-zinc-950 text-violet-200 hover:bg-violet-300 hover:text-zinc-950'
+    : 'border-violet-300 bg-violet-300 text-zinc-950 hover:bg-violet-200';
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -264,7 +264,7 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
       <main className="flex-1">
         <section className="relative isolate overflow-hidden bg-zinc-950 text-white">
           <Image
-            src={isWomenDirectory ? '/images/women-fighters-directory-hero.webp' : '/images/fighters-directory-hero.webp'}
+            src={isWomenDirectory ? '/images/women-fighters-directory-hero-v2.webp' : '/images/fighters-directory-hero.webp'}
             alt=""
             fill
             priority
@@ -272,7 +272,7 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
             className="-z-20 object-cover object-[72%_center] sm:object-center"
           />
           <div className={`absolute inset-0 -z-10 ${isWomenDirectory
-            ? 'bg-[linear-gradient(90deg,rgba(3,2,6,0.98)_0%,rgba(8,4,15,0.88)_44%,rgba(53,22,92,0.30)_76%,rgba(34,12,61,0.18)_100%)]'
+            ? 'bg-[linear-gradient(90deg,rgba(3,2,6,0.98)_0%,rgba(10,7,15,0.86)_44%,rgba(196,181,253,0.18)_76%,rgba(139,112,184,0.10)_100%)]'
             : 'bg-[linear-gradient(90deg,rgba(0,0,0,0.98)_0%,rgba(0,0,0,0.86)_45%,rgba(0,0,0,0.26)_78%,rgba(0,0,0,0.18)_100%)]'}`} />
           <div className="mx-auto flex min-h-[500px] max-w-7xl flex-col justify-end px-4 pb-8 pt-20 sm:px-6 sm:pb-10 lg:min-h-[560px] lg:px-8">
             <div className="max-w-3xl">
@@ -297,7 +297,7 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
                   className={`min-h-14 w-full border border-white/15 bg-zinc-900/90 py-4 pl-12 pr-4 text-base text-white outline-none backdrop-blur placeholder:text-zinc-400 ${focusBorderClass}`}
                 />
               </label>
-              <button type="submit" className={`min-h-14 px-8 py-4 text-sm font-black uppercase tracking-[0.16em] text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${primaryButtonClass}`}>
+              <button type="submit" className={`min-h-14 px-8 py-4 text-sm font-black uppercase tracking-[0.16em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${primaryButtonClass}`}>
                 {t('fighters.search.button')}
               </button>
             </form>
@@ -320,7 +320,7 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
                       setFilter(f);
                     }}
                     className={`min-h-14 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] transition-colors ${filter === f
-                      ? (isWomenDirectory ? 'bg-violet-700 text-white' : 'bg-[#C0001E] text-white')
+                      ? (isWomenDirectory ? 'bg-violet-300 text-zinc-950' : 'bg-[#C0001E] text-white')
                       : 'bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-white'}`}
                   >
                     {t(`fighters.filter.${f}`)}
@@ -329,7 +329,7 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
               </div>
               <Link
                 href={directoryVariant === 'women' ? '/fighters' : '/fighters/women'}
-                className={`inline-flex min-h-14 items-center justify-center border px-5 py-3 text-sm font-black uppercase tracking-[0.12em] text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 ${directoryLinkClass}`}
+                className={`inline-flex min-h-14 items-center justify-center border px-5 py-3 text-sm font-black uppercase tracking-[0.12em] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300 ${directoryLinkClass}`}
               >
                 <span className="mr-2 text-lg" aria-hidden="true">♀</span>
                 {t(directoryVariant === 'women' ? 'fighters.womenSection.back' : 'fighters.womenSection.entry')}
@@ -362,7 +362,7 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
                         aria-pressed={competitionLevel === level}
                         onClick={() => { setCompetitionLevel(level); setPage(1); }}
                         className={`min-h-12 border px-2 py-2 text-xs font-bold uppercase tracking-wide transition-colors ${competitionLevel === level
-                          ? (isWomenDirectory ? 'border-violet-600 bg-violet-700 text-white' : 'border-[#C0001E] bg-[#C0001E] text-white')
+                          ? (isWomenDirectory ? 'border-violet-300 bg-violet-300 text-zinc-950' : 'border-[#C0001E] bg-[#C0001E] text-white')
                           : 'border-white/15 bg-zinc-900 text-zinc-300 hover:border-zinc-500 hover:text-white'}`}
                       >
                         {t(`fighters.levelFilter.${level}`)}
@@ -487,7 +487,7 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
                 <button
                   type="button"
                   className={`group grid w-full overflow-hidden border border-white/10 bg-[#101012] text-left text-white shadow-[0_18px_50px_rgba(0,0,0,0.22)] transition-all hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 sm:grid-cols-[210px_minmax(0,1fr)] ${isWomenDirectory
-                    ? 'hover:border-violet-500 hover:shadow-[0_20px_60px_rgba(124,58,237,0.18)] focus-visible:outline-violet-500'
+                    ? 'hover:border-violet-300 hover:shadow-[0_20px_60px_rgba(196,181,253,0.16)] focus-visible:outline-violet-300'
                     : 'hover:border-[#C0001E] hover:shadow-[0_20px_60px_rgba(192,0,30,0.16)] focus-visible:outline-[#C0001E]'}`}
                   onClick={() => goTo(entry)}
                 >
@@ -511,7 +511,7 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className={`font-display text-2xl font-black uppercase leading-none text-white transition-colors sm:text-3xl ${isWomenDirectory ? 'group-hover:text-violet-400' : 'group-hover:text-[#F01835]'}`}>
+                          <h3 className={`font-display text-2xl font-black uppercase leading-none text-white transition-colors sm:text-3xl ${isWomenDirectory ? 'group-hover:text-violet-300' : 'group-hover:text-[#F01835]'}`}>
                             {name}
                           </h3>
                           {verified && (
@@ -546,14 +546,14 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
                       <div className="flex shrink-0 flex-col items-center gap-2 self-start sm:self-auto">
                         {experience === 'pro' && (
                           <span
-                            className={`flex h-[78px] w-[68px] flex-col items-center justify-center border-x border-b border-white/30 text-center text-white drop-shadow-[0_8px_14px_rgba(0,0,0,0.55)] ${isWomenDirectory ? 'bg-violet-700' : 'bg-[#C0001E]'}`}
+                            className={`flex h-[78px] w-[68px] flex-col items-center justify-center border-x border-b border-white/30 text-center drop-shadow-[0_8px_14px_rgba(0,0,0,0.55)] ${isWomenDirectory ? 'bg-violet-300 text-zinc-950' : 'bg-[#C0001E] text-white'}`}
                             style={{ clipPath: 'polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%)' }}
                             role="img"
                             aria-label={t('fighters.card.proBadge')}
                             title={t('fighters.card.proBadge')}
                           >
                             <span className="font-display text-2xl font-black uppercase leading-none tracking-wide">PRO</span>
-                            <span className="mt-1 text-[8px] font-bold uppercase tracking-[0.18em] text-white/80">Fighter</span>
+                            <span className={`mt-1 text-[8px] font-bold uppercase tracking-[0.18em] ${isWomenDirectory ? 'text-zinc-950/70' : 'text-white/80'}`}>Fighter</span>
                           </span>
                         )}
                         <span className={`inline-flex w-fit items-center gap-2 text-sm font-bold ${isAvailable ? 'text-emerald-400' : 'text-zinc-500'}`}>
@@ -574,7 +574,7 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
                         {heightCm != null && (
                           <span className="border border-white/10 bg-zinc-900 px-3 py-2 text-xs font-bold text-zinc-200">{heightCm} cm</span>
                         )}
-                        <span className={`px-3 py-2 text-xs font-black uppercase tracking-wide ${experience === 'pro' ? (isWomenDirectory ? 'bg-violet-700 text-white' : 'bg-[#C0001E] text-white') : 'bg-white/10 text-zinc-300'}`}>
+                        <span className={`px-3 py-2 text-xs font-black uppercase tracking-wide ${experience === 'pro' ? (isWomenDirectory ? 'bg-violet-300 text-zinc-950' : 'bg-[#C0001E] text-white') : 'bg-white/10 text-zinc-300'}`}>
                           {experience === 'pro' ? t('fighters.profile.pro') : t('fighters.profile.amateur')}
                         </span>
                       </div>
