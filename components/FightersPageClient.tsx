@@ -70,7 +70,9 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
   const inactiveFilterClass = isWomenDirectory
     ? 'border-white/10 bg-zinc-900 text-zinc-200 hover:-translate-y-0.5 hover:border-violet-500 hover:bg-zinc-800'
     : 'border-white/10 bg-zinc-900 text-zinc-200 hover:-translate-y-0.5 hover:border-[#C0001E] hover:bg-zinc-800';
-  const directoryLinkClass = 'border-violet-600 hover:bg-violet-700';
+  const directoryLinkClass = isWomenDirectory
+    ? 'border-violet-600 bg-zinc-950 hover:bg-violet-700'
+    : 'border-violet-600 bg-violet-700 hover:bg-violet-600';
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -261,18 +263,16 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
 
       <main className="flex-1">
         <section className="relative isolate overflow-hidden bg-zinc-950 text-white">
-          {!isWomenDirectory && (
-            <Image
-              src="/images/fighters-directory-hero.webp"
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className="-z-20 object-cover object-[72%_center] sm:object-center"
-            />
-          )}
+          <Image
+            src={isWomenDirectory ? '/images/women-fighters-directory-hero.webp' : '/images/fighters-directory-hero.webp'}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="-z-20 object-cover object-[72%_center] sm:object-center"
+          />
           <div className={`absolute inset-0 -z-10 ${isWomenDirectory
-            ? 'bg-[radial-gradient(circle_at_78%_24%,rgba(139,92,246,0.36)_0%,rgba(91,33,182,0.16)_28%,transparent_52%),linear-gradient(120deg,#050507_0%,#0c0714_48%,#160b25_100%)]'
+            ? 'bg-[linear-gradient(90deg,rgba(3,2,6,0.98)_0%,rgba(8,4,15,0.88)_44%,rgba(53,22,92,0.30)_76%,rgba(34,12,61,0.18)_100%)]'
             : 'bg-[linear-gradient(90deg,rgba(0,0,0,0.98)_0%,rgba(0,0,0,0.86)_45%,rgba(0,0,0,0.26)_78%,rgba(0,0,0,0.18)_100%)]'}`} />
           <div className="mx-auto flex min-h-[500px] max-w-7xl flex-col justify-end px-4 pb-8 pt-20 sm:px-6 sm:pb-10 lg:min-h-[560px] lg:px-8">
             <div className="max-w-3xl">
@@ -329,7 +329,7 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
               </div>
               <Link
                 href={directoryVariant === 'women' ? '/fighters' : '/fighters/women'}
-                className={`inline-flex min-h-14 items-center justify-center border bg-zinc-950 px-5 py-3 text-sm font-black uppercase tracking-[0.12em] text-white transition ${directoryLinkClass}`}
+                className={`inline-flex min-h-14 items-center justify-center border px-5 py-3 text-sm font-black uppercase tracking-[0.12em] text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 ${directoryLinkClass}`}
               >
                 <span className="mr-2 text-lg" aria-hidden="true">♀</span>
                 {t(directoryVariant === 'women' ? 'fighters.womenSection.back' : 'fighters.womenSection.entry')}
