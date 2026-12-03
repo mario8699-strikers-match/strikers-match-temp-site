@@ -155,6 +155,7 @@ export interface Fighter {
   available_to: string | null;
   medical_clearance_date: string | null;
   photo_url: string | null;
+  profile_photos?: string[];
   gender_division: string | null;
   ko_wins: number;
   tko_wins: number;
@@ -399,6 +400,7 @@ export interface ManualFighter {
   notes: string | null;
   // Display columns (added for public visibility)
   photo_url: string | null;
+  profile_photos?: string[];
   bio: string | null;
   bio_translations?: FighterBioTranslations;
   height_cm: number | null;

@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabaseClient';
 import { isUuidIdentifier } from '@/lib/publicUrls';
+import { normalizeFighterPhotos } from '@/lib/fighterPhotos';
 import type { FighterBioTranslations, FighterDisciplineRecord, FighterMediaLink, ManualFighter, ManualFighterWithCreator, ServiceResponse } from '@/types';
 
 // Fields allowed on insert/update
@@ -92,6 +93,20 @@ async function attachBioTranslations<T extends ManualFighter>(fighters: T[]) {
   }));
 }
 
+async function attachProfilePhotos<T extends ManualFighter>(fighter: T) {
+  const { data, error } = await supabase.rpc('get_public_fighter_profile_photos', {
+    target_fighter_id: null,
+    target_manual_fighter_id: fighter.id,
+  });
+  return {
+    ...fighter,
+    profile_photos: normalizeFighterPhotos(
+      fighter.photo_url,
+      error ? fighter.profile_photos : (data as string[] | null),
+    ),
+  };
+}
+
 export const manualFighterService = {
   // Public list — intentionally excludes private medical/contact fields.
   async getAllPublic(): Promise<ServiceResponse<ManualFighterWithCreator[]>> {
@@ -134,7 +149,7 @@ export const manualFighterService = {
 
       if (error) return { data: null, error: error.message };
       const [fighter] = await attachBioTranslations(await attachMediaLinks(await attachDisciplineRecords([data as ManualFighterWithCreator])));
-      return { data: fighter, error: null };
+      return { data: await attachProfilePhotos(fighter), error: null };
     } catch {
       return { data: null, error: 'An unexpected error occurred.' };
     }
@@ -167,10 +182,13 @@ export const manualFighterService = {
       );
 
       return {
-        data: await attachMediaLinks(await attachDisciplineRecords(fighters.map((fighter) => ({
+        data: (await attachMediaLinks(await attachDisciplineRecords(fighters.map((fighter) => ({
           ...fighter,
           available_to_travel_internationally: travelByFighterId.get(fighter.id) ?? false,
-        })) as ManualFighter[])),
+        })) as ManualFighter[]))).map((fighter) => ({
+          ...fighter,
+          profile_photos: normalizeFighterPhotos(fighter.photo_url, fighter.profile_photos),
+        })),
         error: null,
       };
     } catch {

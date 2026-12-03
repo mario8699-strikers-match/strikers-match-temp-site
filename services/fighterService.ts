@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabaseClient';
 import { uploadFile } from '@/lib/storageClient';
 import { isUuidIdentifier } from '@/lib/publicUrls';
+import { normalizeFighterPhotos } from '@/lib/fighterPhotos';
 import type { Fighter, FighterBioTranslations, FighterDisciplineRecord, FighterMediaLink, FighterSearchFilters, FighterSearchResult, ServiceResponse } from '@/types';
 
 const PAGE_SIZE = 12;
@@ -74,6 +75,20 @@ async function attachBrandCollaborationPreference(fighter: Fighter) {
   };
 }
 
+async function attachProfilePhotos(fighter: Fighter) {
+  const { data, error } = await supabase.rpc('get_public_fighter_profile_photos', {
+    target_fighter_id: fighter.id,
+    target_manual_fighter_id: null,
+  });
+  return {
+    ...fighter,
+    profile_photos: normalizeFighterPhotos(
+      fighter.photo_url,
+      error ? fighter.profile_photos : (data as string[] | null),
+    ),
+  };
+}
+
 export const fighterService = {
   /**
    * Get all fighters. Hidden fighters are always excluded.
@@ -103,7 +118,7 @@ export const fighterService = {
 
       if (error) return { data: null, error: error.message };
       const [fighter] = await attachBioTranslations(await attachMediaLinks(await attachDisciplineRecords([data as Fighter])));
-      return { data: await attachBrandCollaborationPreference(fighter), error: null };
+      return { data: await attachBrandCollaborationPreference(await attachProfilePhotos(fighter)), error: null };
     } catch {
       return { data: null, error: 'An unexpected error occurred.' };
     }
@@ -130,7 +145,13 @@ export const fighterService = {
           available_to_travel_internationally:
             travelPreference?.available_to_travel_internationally ?? false,
         } as Fighter]));
-      return { data: fighterWithRecords, error: null };
+      return {
+        data: {
+          ...fighterWithRecords,
+          profile_photos: normalizeFighterPhotos(fighterWithRecords.photo_url, fighterWithRecords.profile_photos),
+        },
+        error: null,
+      };
     } catch {
       return { data: null, error: 'An unexpected error occurred.' };
     }

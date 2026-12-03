@@ -11,6 +11,7 @@ import { DisciplineRecordEditor } from '@/components/DisciplineRecordEditor';
 import { DisciplineRecordSummary } from '@/components/DisciplineRecordSummary';
 import { FighterMediaEditor } from '@/components/FighterMediaEditor';
 import { FighterMediaShowcase } from '@/components/FighterMediaShowcase';
+import { FighterPhotoGalleryEditor } from '@/components/FighterPhotoGalleryEditor';
 import { authService } from '@/services/authService';
 import { fighterService } from '@/services/fighterService';
 import { requestService } from '@/services/requestService';
@@ -33,6 +34,7 @@ import {
 } from '@/lib/disciplineRecords';
 import { countryFlagEmoji, getCountryName, getCountryOptions } from '@/lib/countries';
 import { compactFighterBio, FIGHTER_BIO_MAX_LENGTH } from '@/lib/fighterProfile';
+import { MAX_FIGHTER_PROFILE_PHOTOS, normalizeFighterPhotos } from '@/lib/fighterPhotos';
 import { syncFighterBioTranslations } from '@/lib/fighterBioTranslationClient';
 import {
   isValidFighterMediaUrl,
@@ -49,6 +51,9 @@ const STATUS_CLASSES: Record<string, string> = {
   declined: 'bg-red-50 text-red-700',
   cancelled: 'bg-zinc-100 text-zinc-500',
 };
+
+const ACCEPTED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
+const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
 function countryCodeFromProfile(profile: Profile) {
   if (profile.country_code) return profile.country_code;
@@ -130,6 +135,7 @@ export default function FighterProfilePage() {
   const photoInputRef = useRef<HTMLInputElement>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [gallerySaving, setGallerySaving] = useState(false);
 
   // Inbox (Realtime)
   const [requests, setRequests] = useState<RequestWithDetails[]>([]);
@@ -330,6 +336,10 @@ export default function FighterProfilePage() {
       if (upErr) { setError(t('fighters.accountProfile.errors.photoUpload')); setSaving(false); return; }
       photoUrl = url ?? undefined;
     }
+    const currentPhotos = normalizeFighterPhotos(fighter?.photo_url, fighter?.profile_photos);
+    const profilePhotos = photoUrl
+      ? normalizeFighterPhotos(photoUrl, currentPhotos)
+      : currentPhotos;
 
     const recordRows = disciplineRecordRows(disciplines, disciplineRecordDraft, {
       wins: parseInt(wins) || 0,
@@ -372,6 +382,7 @@ export default function FighterProfilePage() {
       sponsor_email: hasSponsor ? sponsorEmail || null : null,
       sponsor_phone: hasSponsor ? sponsorPhone || null : null,
       ...(photoUrl !== undefined ? { photo_url: photoUrl } : {}),
+      profile_photos: profilePhotos,
     };
 
     const result = fighter
@@ -460,6 +471,69 @@ export default function FighterProfilePage() {
     if (bioTranslationResult.error) {
       setError(t('fighters.accountProfile.errors.bioTranslationSave'));
     }
+  };
+
+  const updateGallery = async (nextPhotos: string[]) => {
+    if (!fighter || nextPhotos.length === 0) return false;
+    setGallerySaving(true);
+    setError(null);
+    const { data, error: galleryError } = await fighterService.update(fighter.id, {
+      photo_url: nextPhotos[0],
+      profile_photos: nextPhotos,
+    });
+    setGallerySaving(false);
+    if (galleryError || !data) {
+      setError(t('fighters.photoGallery.saveError'));
+      return false;
+    }
+    setFighter((current) => current ? {
+      ...current,
+      ...data,
+      profile_photos: nextPhotos,
+      discipline_records: current.discipline_records,
+      media_links: current.media_links,
+    } : current);
+    return true;
+  };
+
+  const addGalleryPhoto = async (file: File) => {
+    if (!fighter) return;
+    const photos = normalizeFighterPhotos(fighter.photo_url, fighter.profile_photos);
+    if (photos.length >= MAX_FIGHTER_PROFILE_PHOTOS) {
+      setError(t('fighters.photoGallery.limitReached', { maximum: MAX_FIGHTER_PROFILE_PHOTOS }));
+      return;
+    }
+    if (!ACCEPTED_PHOTO_TYPES.includes(file.type) || file.size > MAX_PHOTO_BYTES) {
+      setError(file.size > MAX_PHOTO_BYTES
+        ? t('fighters.rosterManager.errors.photoSize')
+        : t('fighters.rosterManager.errors.photoType'));
+      return;
+    }
+    setGallerySaving(true);
+    setError(null);
+    const { data: uploadedUrl, error: uploadError } = await fighterService.uploadPhoto(file);
+    setGallerySaving(false);
+    if (uploadError || !uploadedUrl) {
+      setError(t('fighters.accountProfile.errors.photoUpload'));
+      return;
+    }
+    await updateGallery(normalizeFighterPhotos(fighter.photo_url, [...photos, uploadedUrl]));
+  };
+
+  const setPrimaryGalleryPhoto = async (photo: string) => {
+    if (!fighter) return;
+    const photos = normalizeFighterPhotos(fighter.photo_url, fighter.profile_photos);
+    await updateGallery([photo, ...photos.filter((item) => item !== photo)]);
+  };
+
+  const removeGalleryPhoto = async (photo: string) => {
+    if (!fighter) return;
+    const photos = normalizeFighterPhotos(fighter.photo_url, fighter.profile_photos);
+    if (photos.length <= 1) {
+      setError(t('fighters.photoGallery.keepOne'));
+      return;
+    }
+    await updateGallery(photos.filter((item) => item !== photo));
   };
 
   const handleRequestStatus = async (requestId: string, status: 'accepted' | 'declined') => {
@@ -557,6 +631,18 @@ export default function FighterProfilePage() {
             {photoFile && <p className="text-xs mt-2 text-amber-600">{t('fighters.accountProfile.photoSelected')}</p>}
           </div>
         </div>
+
+        {editing && fighter && (
+          <div className="mb-8">
+            <FighterPhotoGalleryEditor
+              photos={normalizeFighterPhotos(fighter.photo_url, fighter.profile_photos)}
+              busy={gallerySaving}
+              onAdd={addGalleryPhoto}
+              onSetPrimary={setPrimaryGalleryPhoto}
+              onRemove={removeGalleryPhoto}
+            />
+          </div>
+        )}
 
         {isSetup && !editing && (
           <div className="border-l-4 border-[#C0001E] bg-zinc-50 px-4 py-4 mb-6">

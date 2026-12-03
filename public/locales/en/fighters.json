@@ -64,6 +64,10 @@
     "profile": {
       "eyebrow": "Athlete profile",
       "photoAlt": "Portrait of {{name}}",
+      "photoGallery": "Photo gallery for {{name}}",
+      "previousPhoto": "Previous photo",
+      "nextPhoto": "Next photo",
+      "selectPhoto": "View photo {{number}}",
       "noPhoto": "Photo not available",
       "primarySport": "Primary sport",
       "weight": "Current weight",
@@ -81,6 +85,20 @@
       "highlights": "Bio & accomplishments",
       "openToBrandCollaborations": "Ready to collaborate with brands",
       "openInstagram": "Open {{name}}'s Instagram"
+    },
+    "photoGallery": {
+      "title": "Profile photo gallery",
+      "help": "Add up to {{maximum}} high-quality photos. The primary photo appears first on the profile and fighter cards.",
+      "add": "Add photo",
+      "uploading": "Uploading...",
+      "empty": "Add a profile photo to start the gallery.",
+      "photoNumber": "Profile photo {{number}}",
+      "primary": "Primary photo",
+      "makePrimary": "Make primary",
+      "remove": "Remove",
+      "limitReached": "The profile can contain up to {{maximum}} photos.",
+      "keepOne": "A fighter profile must keep at least one photo.",
+      "saveError": "The photo gallery could not be saved. Try again."
     },
     "manualProfile": {
       "backToFighters": "Back to fighters",

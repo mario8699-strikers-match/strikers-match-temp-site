@@ -64,6 +64,10 @@
     "profile": {
       "eyebrow": "Perfil del atleta",
       "photoAlt": "Retrato de {{name}}",
+      "photoGallery": "Galería de fotos de {{name}}",
+      "previousPhoto": "Foto anterior",
+      "nextPhoto": "Foto siguiente",
+      "selectPhoto": "Ver foto {{number}}",
       "noPhoto": "Fotografía no disponible",
       "primarySport": "Deporte principal",
       "weight": "Peso actual",
@@ -81,6 +85,20 @@
       "highlights": "Bio y logros",
       "openToBrandCollaborations": "Disponible para colaborar con marcas",
       "openInstagram": "Abrir el Instagram de {{name}}"
+    },
+    "photoGallery": {
+      "title": "Galería de fotos del perfil",
+      "help": "Agrega hasta {{maximum}} fotos de alta calidad. La foto principal aparece primero en el perfil y las tarjetas.",
+      "add": "Agregar foto",
+      "uploading": "Subiendo...",
+      "empty": "Agrega una foto de perfil para iniciar la galería.",
+      "photoNumber": "Foto de perfil {{number}}",
+      "primary": "Foto principal",
+      "makePrimary": "Hacer principal",
+      "remove": "Eliminar",
+      "limitReached": "El perfil puede contener hasta {{maximum}} fotos.",
+      "keepOne": "El perfil del peleador debe conservar al menos una foto.",
+      "saveError": "No se pudo guardar la galería de fotos. Intenta de nuevo."
     },
     "manualProfile": {
       "backToFighters": "Volver a atletas",

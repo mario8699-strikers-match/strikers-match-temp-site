@@ -7,6 +7,7 @@ import { CountrySearchSelect } from '@/components/CountrySearchSelect';
 import { DisciplineRecordEditor } from '@/components/DisciplineRecordEditor';
 import { DisciplineRecordSummary } from '@/components/DisciplineRecordSummary';
 import { FighterMediaEditor } from '@/components/FighterMediaEditor';
+import { FighterPhotoGalleryEditor } from '@/components/FighterPhotoGalleryEditor';
 import { manualFighterService } from '@/services/manualFighterService';
 import type { ManualFighter } from '@/types';
 import { manualFighterPublicPath } from '@/lib/publicUrls';
@@ -27,6 +28,7 @@ import {
   normalizeSocialMediaIdentifier,
 } from '@/lib/socialMedia';
 import { FIGHTER_BIO_MAX_LENGTH } from '@/lib/fighterProfile';
+import { MAX_FIGHTER_PROFILE_PHOTOS, normalizeFighterPhotos } from '@/lib/fighterPhotos';
 import { syncFighterBioTranslations } from '@/lib/fighterBioTranslationClient';
 import {
   isValidFighterMediaUrl,
@@ -252,6 +254,7 @@ export function ManualFighterManager({
       experience_level: level,
       notes: notes.trim() || null,
       photo_url: uploadedPhoto?.url ?? null,
+      profile_photos: uploadedPhoto ? [uploadedPhoto.url] : [],
       bio: bio.trim().slice(0, FIGHTER_BIO_MAX_LENGTH) || null,
       height_cm: heightCm ? Number(heightCm) : null,
       reach_cm: null,
@@ -388,12 +391,41 @@ export function ManualFighterManager({
     setError(null);
   };
 
-  const replaceFighterPhoto = async (fighterId: string, file: File | null) => {
+  const updateFighterPhotoGallery = async (fighterId: string, photos: string[]) => {
+    if (photos.length === 0) return false;
+    setUploadingPhotoId(fighterId);
+    setError(null);
+    const updateResult = await manualFighterService.update(fighterId, {
+      photo_url: photos[0],
+      profile_photos: photos,
+    });
+    setUploadingPhotoId(null);
+    if (updateResult.error || !updateResult.data) {
+      setError(t('fighters.photoGallery.saveError'));
+      return false;
+    }
+    setManualFighters((current) => current.map((fighter) => (
+      fighter.id === fighterId
+        ? { ...fighter, ...updateResult.data!, profile_photos: photos }
+        : fighter
+    )));
+    return true;
+  };
+
+  const addFighterPhoto = async (fighterId: string, file: File | null) => {
     if (!file) return;
     if (!ACCEPTED_PHOTO_TYPES.split(',').includes(file.type) || file.size > MAX_PHOTO_BYTES) {
       setError(file.size > MAX_PHOTO_BYTES
         ? t('fighters.rosterManager.errors.photoSize')
         : t('fighters.rosterManager.errors.photoType'));
+      return;
+    }
+
+    const fighter = manualFighters.find((item) => item.id === fighterId);
+    if (!fighter) return;
+    const photos = normalizeFighterPhotos(fighter.photo_url, fighter.profile_photos);
+    if (photos.length >= MAX_FIGHTER_PROFILE_PHOTOS) {
+      setError(t('fighters.photoGallery.limitReached', { maximum: MAX_FIGHTER_PROFILE_PHOTOS }));
       return;
     }
 
@@ -406,20 +438,30 @@ export function ManualFighterManager({
       return;
     }
 
-    const updateResult = await manualFighterService.update(fighterId, {
-      photo_url: uploadResult.data.url,
-    });
-    if (updateResult.error || !updateResult.data) {
+    const nextPhotos = normalizeFighterPhotos(fighter.photo_url, [...photos, uploadResult.data.url]);
+    const saved = await updateFighterPhotoGallery(fighterId, nextPhotos);
+    if (!saved) {
       await deleteFile(uploadResult.data.key);
-      setUploadingPhotoId(null);
-      setError(t('fighters.rosterManager.errors.photoProfileSave', { error: updateResult.error ?? '' }).trim());
       return;
     }
+  };
 
-    setManualFighters((current) => current.map((fighter) => (
-      fighter.id === fighterId ? updateResult.data! : fighter
-    )));
-    setUploadingPhotoId(null);
+  const setPrimaryFighterPhoto = async (fighterId: string, photo: string) => {
+    const fighter = manualFighters.find((item) => item.id === fighterId);
+    if (!fighter) return;
+    const photos = normalizeFighterPhotos(fighter.photo_url, fighter.profile_photos);
+    await updateFighterPhotoGallery(fighterId, [photo, ...photos.filter((item) => item !== photo)]);
+  };
+
+  const removeFighterPhoto = async (fighterId: string, photo: string) => {
+    const fighter = manualFighters.find((item) => item.id === fighterId);
+    if (!fighter) return;
+    const photos = normalizeFighterPhotos(fighter.photo_url, fighter.profile_photos);
+    if (photos.length <= 1) {
+      setError(t('fighters.photoGallery.keepOne'));
+      return;
+    }
+    await updateFighterPhotoGallery(fighterId, photos.filter((item) => item !== photo));
   };
 
   const saveFighterInstagram = async (fighterId: string) => {
@@ -845,14 +887,14 @@ export function ManualFighterManager({
                     )}
                   </div>
                   <label className="mt-1 block cursor-pointer text-center text-[10px] font-bold uppercase tracking-wide text-[#C0001E] hover:underline">
-                    {uploadingPhotoId === f.id ? t('fighters.rosterManager.uploading') : f.photo_url ? t('fighters.rosterManager.change') : t('fighters.rosterManager.addPhoto')}
+                    {uploadingPhotoId === f.id ? t('fighters.rosterManager.uploading') : t('fighters.rosterManager.addPhoto')}
                     <input
                       type="file"
                       accept={ACCEPTED_PHOTO_TYPES}
                       className="sr-only"
                       disabled={uploadingPhotoId === f.id}
                       onChange={(event) => {
-                        void replaceFighterPhoto(f.id, event.target.files?.[0] ?? null);
+                        void addFighterPhoto(f.id, event.target.files?.[0] ?? null);
                         event.currentTarget.value = '';
                       }}
                     />
@@ -980,6 +1022,13 @@ export function ManualFighterManager({
                   <p className="text-xs font-bold uppercase tracking-widest text-[#C0001E]">
                     {t('fighters.rosterManager.requiredProfileFields')}
                   </p>
+                  <FighterPhotoGalleryEditor
+                    photos={normalizeFighterPhotos(f.photo_url, f.profile_photos)}
+                    busy={uploadingPhotoId === f.id}
+                    onAdd={(file) => addFighterPhoto(f.id, file)}
+                    onSetPrimary={(photo) => setPrimaryFighterPhoto(f.id, photo)}
+                    onRemove={(photo) => removeFighterPhoto(f.id, photo)}
+                  />
                   <div className="grid gap-3 sm:grid-cols-2">
                     <RosterInput
                       label={t('fighters.rosterManager.fields.fullName')}

@@ -213,6 +213,7 @@ export default function FighterDetailPage() {
         <FighterProfileHero
           fullName={fighter.profiles?.full_name ?? '—'}
           photoUrl={fighter.photo_url}
+          photoUrls={fighter.profile_photos}
           nationalityCode={nationalityCode}
           countryCode={fighter.profiles?.country_code}
           country={fighter.profiles?.country}

@@ -1,17 +1,19 @@
 'use client';
 
-import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
+import { FighterPhotoCarousel } from '@/components/FighterPhotoCarousel';
 import { DisciplineRecordSummary } from '@/components/DisciplineRecordSummary';
 import { countryFlagEmoji, getCountryName } from '@/lib/countries';
 import { getSocialMediaDisplayValue, getSocialMediaHref } from '@/lib/socialMedia';
 import { disciplineI18nKey } from '@/lib/disciplines';
 import { compactFighterBio } from '@/lib/fighterProfile';
+import { normalizeFighterPhotos } from '@/lib/fighterPhotos';
 import type { FighterBioTranslations, FighterDisciplineRecord } from '@/types';
 
 interface FighterProfileHeroProps {
   fullName: string;
   photoUrl?: string | null;
+  photoUrls?: string[];
   nationalityCode?: string | null;
   countryCode?: string | null;
   country?: string | null;
@@ -46,6 +48,7 @@ function initials(name: string) {
 export function FighterProfileHero({
   fullName,
   photoUrl,
+  photoUrls,
   nationalityCode,
   countryCode,
   country,
@@ -83,6 +86,7 @@ export function FighterProfileHero({
     : primaryDiscipline;
   const locale = language.split('-')[0] as keyof FighterBioTranslations;
   const publicBio = compactFighterBio(bioTranslations?.[locale] ?? bio);
+  const photos = normalizeFighterPhotos(photoUrl, photoUrls);
 
   const facts = [
     { label: t('fighters.profile.primarySport'), value: localizedDiscipline },
@@ -102,15 +106,8 @@ export function FighterProfileHero({
       <div className="h-1.5 bg-[#C0001E]" />
       <div className="grid md:grid-cols-[minmax(260px,0.8fr)_minmax(0,1.2fr)]">
         <div className="relative aspect-[4/5] w-full self-start overflow-hidden bg-zinc-950">
-          {photoUrl ? (
-            <Image
-              src={photoUrl}
-              alt={t('fighters.profile.photoAlt', { name: fullName })}
-              fill
-              priority
-              sizes="(max-width: 767px) 100vw, 42vw"
-              className="object-contain object-center"
-            />
+          {photos.length > 0 ? (
+            <FighterPhotoCarousel photos={photos} fullName={fullName} />
           ) : (
             <div className="flex h-full flex-col items-center justify-center bg-[radial-gradient(circle_at_top,#343434_0%,#101010_58%,#050505_100%)] px-6 text-center">
               <span className="font-display text-8xl font-black uppercase tracking-[-0.06em] text-white/20">
