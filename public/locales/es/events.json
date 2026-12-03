@@ -13,7 +13,7 @@
         "nationality": "Nacionalidad y bandera",
         "instagram": "Instagram válido",
         "discipline": "Deporte o disciplina principal",
-        "weight": "Categoría de peso",
+        "weight": "Peso actual",
         "team": "Club, gimnasio o equipo"
       }
     },
@@ -888,6 +888,7 @@
       "disciplineMismatchBody": "Este evento requiere {{required}}, pero tus disciplinas son {{current}}. Aun así puedes enviar tu solicitud.",
       "unspecified": "no especificadas",
       "competitionDiscipline": "Disciplina en la que competirás",
+      "confirmCurrentWeight": "Confirmo que mi peso actual de perfil de {{weight}} kg es correcto.",
       "confirmAvailability": "Confirmo que estoy disponible el",
       "cancel": "Cancelar",
       "sendApplication": "Enviar solicitud",

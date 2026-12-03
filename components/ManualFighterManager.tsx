@@ -38,16 +38,6 @@ import {
 const ACCEPTED_PHOTO_TYPES = 'image/jpeg,image/png,image/webp,image/gif,image/avif';
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
-const WEIGHT_CLASSES = [
-  'minimosca','mosca','supermosca','gallo','supergallo','pluma','superpluma',
-  'ligero','superligero','welter','superwelter','medio','supermedio','semipesado','crucero','pesado',
-];
-const WEIGHT_LABELS: Record<string, string> = {
-  minimosca:'Minimosca',mosca:'Mosca',supermosca:'Supermosca',gallo:'Gallo',supergallo:'Supergallo',
-  pluma:'Pluma',superpluma:'Superpluma',ligero:'Ligero',superligero:'Superligero',welter:'Welter',
-  superwelter:'Superwelter',medio:'Medio',supermedio:'Supermedio',semipesado:'Semipesado',crucero:'Crucero',pesado:'Pesado',
-};
-
 interface Props {
   creatorId: string;
   // Label for the section (e.g. "Mis Peleadores" / "Roster del Promotor")
@@ -62,7 +52,7 @@ interface Props {
 
 type RequiredProfileDraft = {
   fullName: string;
-  weightClass: string;
+  exactWeight: string;
   disciplines: string[];
   countryCode: string;
   nationality: string;
@@ -104,7 +94,6 @@ export function ManualFighterManager({
 
   const [name, setName] = useState('');
   const [nickname, setNickname] = useState('');
-  const [weight, setWeight] = useState('');
   const [disciplines, setDisciplines] = useState<string[]>([]);
   const [wins, setWins] = useState('0');
   const [losses, setLosses] = useState('0');
@@ -164,7 +153,7 @@ export function ManualFighterManager({
           setEditingFighterId(requestedFighter.id);
           setRequiredProfileDraft({
             fullName: requestedFighter.full_name,
-            weightClass: requestedFighter.weight_class ?? '',
+            exactWeight: requestedFighter.exact_weight != null ? String(requestedFighter.exact_weight) : '',
             disciplines: normalizeDisciplineList(requestedFighter.disciplines, requestedFighter.discipline),
             countryCode: requestedFighter.country_code ?? '',
             nationality: requestedFighter.nationalities?.[0] ?? '',
@@ -197,7 +186,7 @@ export function ManualFighterManager({
   }, [photoPreview]);
 
   const resetForm = () => {
-    setName(''); setNickname(''); setWeight(''); setDisciplines([]);
+    setName(''); setNickname(''); setDisciplines([]);
     setWins('0'); setLosses('0'); setDraws('0');
     setDisciplineRecordDraft({});
     setMediaDraft([]);
@@ -249,7 +238,7 @@ export function ManualFighterManager({
     const { data, error: err } = await manualFighterService.add(creatorId, {
       full_name: name.trim(),
       nickname: nickname.trim() || null,
-      weight_class: weight || null,
+      weight_class: null,
       disciplines,
       discipline: disciplines[0] ?? null,
       record_wins: primaryRecord.wins,
@@ -465,7 +454,7 @@ export function ManualFighterManager({
     setEditingFighterId(fighter.id);
     setRequiredProfileDraft({
       fullName: fighter.full_name,
-      weightClass: fighter.weight_class ?? '',
+      exactWeight: fighter.exact_weight != null ? String(fighter.exact_weight) : '',
       disciplines: normalizeDisciplineList(fighter.disciplines, fighter.discipline),
       countryCode: fighter.country_code ?? '',
       nationality: fighter.nationalities?.[0] ?? '',
@@ -521,7 +510,7 @@ export function ManualFighterManager({
     );
     const result = await manualFighterService.update(fighterId, {
       full_name: requiredProfileDraft.fullName.trim(),
-      weight_class: requiredProfileDraft.weightClass || null,
+      exact_weight: requiredProfileDraft.exactWeight ? Number(requiredProfileDraft.exactWeight) : null,
       disciplines: requiredProfileDraft.disciplines,
       discipline: requiredProfileDraft.disciplines[0] ?? null,
       country_code: requiredProfileDraft.countryCode || null,
@@ -613,17 +602,6 @@ export function ManualFighterManager({
               <label className="block text-xs font-bold tracking-widest uppercase mb-1" style={{ color: '#5A5A5A' }}>{t('fighters.rosterManager.fields.nickname')}</label>
               <input type="text" value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder={t('fighters.rosterManager.placeholders.nickname')}
                 className="w-full border border-zinc-300 px-3 py-2 text-zinc-900 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-900" />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className="block text-xs font-bold tracking-widest uppercase mb-1" style={{ color: '#5A5A5A' }}>{t('fighters.rosterManager.fields.division')}</label>
-              <select value={weight} onChange={(e) => setWeight(e.target.value)}
-                className="w-full border border-zinc-300 px-3 py-2 text-zinc-900 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-900 bg-white">
-                <option value="">{t('fighters.rosterManager.select')}</option>
-                {WEIGHT_CLASSES.map((w) => <option key={w} value={w}>{WEIGHT_LABELS[w]}</option>)}
-              </select>
             </div>
           </div>
 
@@ -890,7 +868,7 @@ export function ManualFighterManager({
                     <span className="text-xs font-bold uppercase tracking-widest text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5">Roster</span>
                   </div>
                   <p className="text-xs mt-0.5" style={{ color: '#5A5A5A' }}>
-                    {f.weight_class ? WEIGHT_LABELS[f.weight_class] ?? f.weight_class : '—'} · {f.city ?? '—'}
+                    {f.exact_weight != null ? `${f.exact_weight} kg` : '—'} · {f.city ?? '—'}
                   </p>
                   <div className="mt-1">
                     <DisciplineRecordSummary
@@ -1014,17 +992,14 @@ export function ManualFighterManager({
                       onChange={(value) => setRequiredProfileDraft((current) => current ? { ...current, gymName: value } : current)}
                       help={t('fighters.rosterManager.gymLatinHelp')}
                     />
-                    <label>
-                      <span className="mb-1 block text-xs text-zinc-500">{t('fighters.rosterManager.fields.division')}</span>
-                      <select
-                        value={requiredProfileDraft.weightClass}
-                        onChange={(event) => setRequiredProfileDraft((current) => current ? { ...current, weightClass: event.target.value } : current)}
-                        className="w-full border border-zinc-300 bg-white px-3 py-2 text-sm"
-                      >
-                        <option value="">{t('fighters.rosterManager.select')}</option>
-                        {WEIGHT_CLASSES.map((value) => <option key={value} value={value}>{WEIGHT_LABELS[value]}</option>)}
-                      </select>
-                    </label>
+                    <RosterInput
+                      label={t('fighters.rosterManager.fields.actualWeight')}
+                      value={requiredProfileDraft.exactWeight}
+                      onChange={(value) => setRequiredProfileDraft((current) => current ? {
+                        ...current,
+                        exactWeight: value.replace(/[^0-9.,]/g, '').replace(',', '.'),
+                      } : current)}
+                    />
                     <RosterInput
                       label={t('fighters.rosterManager.fields.publicInstagram')}
                       value={requiredProfileDraft.instagram}

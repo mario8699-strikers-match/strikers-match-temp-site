@@ -17,7 +17,7 @@ function fighterDescription(fighter: NonNullable<Awaited<ReturnType<typeof getPu
   const details = [
     fighter.experience_level === 'pro' ? 'profesional' : fighter.experience_level === 'amateur' ? 'amateur' : null,
     fighter.disciplines?.join(', '),
-    fighter.weight_class ? `división ${fighter.weight_class}` : null,
+    fighter.exact_weight != null ? `${fighter.exact_weight} kg` : null,
     `${fighter.record_wins}–${fighter.record_losses}–${fighter.record_draws}`,
     joinLocationParts([fighter.profiles?.city, fighter.profiles?.state || fighter.state, country]),
   ].filter(Boolean).join(' · ');

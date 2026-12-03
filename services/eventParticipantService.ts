@@ -23,7 +23,6 @@ export interface EventParticipantPayload {
   country?: string;
   date_of_birth?: string;
   gender_division?: string;
-  weight_class?: string;
   exact_weight?: number;
   requested_weight_kg?: number;
   acceptable_weight_min_kg?: number;

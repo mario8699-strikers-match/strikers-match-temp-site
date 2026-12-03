@@ -40,7 +40,6 @@ import {
 import type { FighterWithProfile, ManualFighterWithCreator } from '@/types';
 import { countryFlagEmoji, getCountryName } from '@/lib/countries';
 import { fighterPublicPath, manualFighterPublicPath } from '@/lib/publicUrls';
-import { fighterWeightClassI18nKey } from '@/lib/fighterDisplay';
 import { getSocialMediaDisplayValue } from '@/lib/socialMedia';
 import { getDisciplineRecord } from '@/lib/disciplineRecords';
 
@@ -209,9 +208,9 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
       const isManual = entry.kind === 'manual';
       const name = isManual ? entry.data.full_name : (entry.data.profiles?.full_name ?? '');
       const city = isManual ? (entry.data.city ?? '') : (entry.data.profiles?.city ?? '');
-      const weightClass = entry.data.weight_class ?? '';
+      const currentWeight = entry.data.exact_weight != null ? String(entry.data.exact_weight) : '';
       const gym = entry.data.gym_name ?? '';
-      return [name, city, weightClass, gym, ...disciplines]
+      return [name, city, currentWeight, gym, ...disciplines]
         .some((value) => value.toLowerCase().includes(query));
     }).sort((entryA, entryB) => {
       const rankComparison = entryDirectoryRank(entryA) - entryDirectoryRank(entryB);
@@ -437,7 +436,6 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
                 ? entry.data.city
                 : entry.data.profiles?.city;
               const verified = !isManual && entry.data.verified;
-              const weightClass = entry.data.weight_class;
               const disciplines = entryDisciplines(entry);
               const experience = entry.data.experience_level;
               const wins = entry.data.record_wins ?? 0;
@@ -454,7 +452,6 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
               const exactWeight = entry.data.exact_weight;
               const heightCm = entry.data.height_cm;
               const willingToTravel = entry.data.available_to_travel_internationally === true;
-              const weightClassKey = fighterWeightClassI18nKey(weightClass);
               const initials = getInitials(name);
               const nationalityCode = entry.data.nationalities?.[0];
               const countryCode = entryCountryCode(entry);
@@ -468,9 +465,6 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
               const localizedPrimaryDiscipline = primaryDisciplineKey
                 ? t(`fighters.disciplines.${primaryDisciplineKey}`, { defaultValue: primaryDiscipline })
                 : primaryDiscipline;
-              const localizedWeightClass = weightClassKey
-                ? t(`events:events.weightClasses.${weightClassKey}`, { defaultValue: weightClass ?? '' })
-                : weightClass;
               const previousCountryCode = index > 0 ? entryCountryCode(pageEntries[index - 1]) : null;
 
               return (
@@ -565,9 +559,6 @@ export function FightersPageClient({ initialEntries, directoryVariant = 'all' }:
 
                     <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(240px,1.35fr)_minmax(150px,0.7fr)] lg:items-center">
                       <div className="flex min-w-0 flex-wrap gap-2">
-                        {localizedWeightClass && (
-                          <span className="border border-white/10 bg-zinc-900 px-3 py-2 text-xs font-bold text-zinc-200">{localizedWeightClass}</span>
-                        )}
                         {exactWeight != null && (
                           <span className="border border-white/10 bg-zinc-900 px-3 py-2 text-xs font-bold text-zinc-200">{exactWeight} kg</span>
                         )}

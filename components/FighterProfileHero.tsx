@@ -5,8 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { DisciplineRecordSummary } from '@/components/DisciplineRecordSummary';
 import { countryFlagEmoji, getCountryName } from '@/lib/countries';
 import { getSocialMediaDisplayValue, getSocialMediaHref } from '@/lib/socialMedia';
-import { disciplineI18nKey, normalizeDiscipline } from '@/lib/disciplines';
-import { fighterWeightClassI18nKey } from '@/lib/fighterDisplay';
+import { disciplineI18nKey } from '@/lib/disciplines';
 import { compactFighterBio } from '@/lib/fighterProfile';
 import type { FighterBioTranslations, FighterDisciplineRecord } from '@/types';
 
@@ -82,20 +81,12 @@ export function FighterProfileHero({
   const localizedDiscipline = disciplineKey
     ? t(`fighters.disciplines.${disciplineKey}`, { defaultValue: primaryDiscipline ?? '' })
     : primaryDiscipline;
-  const weightClassKey = fighterWeightClassI18nKey(weight);
-  const localizedWeight = weightClassKey
-    ? t(`events:events.weightClasses.${weightClassKey}`, { defaultValue: weight ?? '' })
-    : weight;
   const locale = language.split('-')[0] as keyof FighterBioTranslations;
   const publicBio = compactFighterBio(bioTranslations?.[locale] ?? bio);
 
-  const weightIsOptionalAndEmpty = normalizeDiscipline(primaryDiscipline)?.toLocaleLowerCase() === 'low kick'
-    && !localizedWeight;
   const facts = [
     { label: t('fighters.profile.primarySport'), value: localizedDiscipline },
-    ...(!weightIsOptionalAndEmpty
-      ? [{ label: t('fighters.profile.weight'), value: localizedWeight }]
-      : []),
+    { label: t('fighters.profile.weight'), value: weight },
     { label: t('fighters.profile.country'), value: countryName ? `${flag ? `${flag} ` : ''}${countryName}` : null },
     { label: t('fighters.profile.team'), value: team },
     ...(followerCount == null

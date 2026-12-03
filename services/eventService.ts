@@ -218,7 +218,6 @@ export const eventService = {
     opts?: {
       message?: string;
       fighter_discipline?: string;
-      fighter_weight_class?: string;
       jiu_jitsu_belt?: string;
       confirm_weight?: boolean;
       confirm_availability?: boolean;
@@ -233,7 +232,6 @@ export const eventService = {
           fighter_id: fighterId,
           message: opts?.message || null,
           fighter_discipline: opts?.fighter_discipline || null,
-          fighter_weight_class: opts?.fighter_weight_class || null,
           jiu_jitsu_belt: opts?.jiu_jitsu_belt || null,
           confirm_weight: opts?.confirm_weight ?? false,
           confirm_availability: opts?.confirm_availability ?? false,
@@ -265,7 +263,7 @@ export const eventService = {
     (EventApplication & {
       fighters: {
         profiles: { full_name: string; city: string | null; date_of_birth: string | null };
-        weight_class: string | null;
+        exact_weight: number | null;
         disciplines: string[];
         photo_url: string | null;
       };
@@ -274,7 +272,7 @@ export const eventService = {
     try {
       const { data, error } = await supabase
         .from('event_applications')
-        .select('*, fighters(weight_class, disciplines, photo_url, profiles(full_name, city, date_of_birth))')
+        .select('*, fighters(exact_weight, disciplines, photo_url, profiles(full_name, city, date_of_birth))')
         .eq('event_id', eventId)
         .order('created_at', { ascending: true });
       if (error) return { data: null, error: error.message };

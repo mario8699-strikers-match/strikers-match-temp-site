@@ -23,7 +23,6 @@ export interface PublicFighterSeo {
   slug: string;
   nickname: string | null;
   bio: string | null;
-  weight_class: string | null;
   exact_weight: number | null;
   disciplines: string[] | null;
   nationalities: string[] | null;
@@ -53,7 +52,6 @@ export interface PublicManualFighterSeo {
   full_name: string;
   nickname: string | null;
   bio: string | null;
-  weight_class: string | null;
   disciplines: string[] | null;
   discipline: string | null;
   nationalities: string[] | null;
@@ -161,7 +159,7 @@ export const getPublicEventSeo = cache(async (identifier: string): Promise<Publi
   try {
     const { data, error } = await client
       .from('events')
-      .select('id,slug,promoter_id,event_name,event_date,event_time,city,venue,country_code,region_code,timezone,currency,weight_class_needed,weight_classes_needed,disciplines_needed,purse_amount,signup_fee,notes,flyer_url,status,created_at,profiles!events_promoter_id_fkey(full_name)')
+      .select('id,slug,promoter_id,event_name,event_date,event_time,city,venue,country_code,region_code,timezone,currency,disciplines_needed,purse_amount,signup_fee,notes,flyer_url,status,created_at,profiles!events_promoter_id_fkey(full_name)')
       .eq(isUuidIdentifier(identifier) ? 'id' : 'slug', identifier)
       .maybeSingle();
     if (error || !data) return null;
@@ -177,7 +175,7 @@ export const getPublicFighterSeo = cache(async (identifier: string): Promise<Pub
   try {
     const { data, error } = await client
       .from('public_fighters')
-      .select('id,slug,nickname,bio,weight_class,exact_weight,disciplines,nationalities,gym_name,state,experience_level,photo_url,record_wins,record_losses,record_draws,is_hidden,created_at,profiles')
+      .select('id,slug,nickname,bio,exact_weight,disciplines,nationalities,gym_name,state,experience_level,photo_url,record_wins,record_losses,record_draws,is_hidden,created_at,profiles')
       .eq(isUuidIdentifier(identifier) ? 'id' : 'slug', identifier)
       .maybeSingle();
     if (error || !data) return null;
@@ -193,7 +191,7 @@ export const getPublicManualFighterSeo = cache(async (identifier: string): Promi
   try {
     const { data, error } = await client
       .from('public_manual_fighters')
-      .select('id,slug,full_name,nickname,bio,weight_class,exact_weight,discipline,disciplines,nationalities,city,state,country,country_code,gym_name,instagram,experience_level,photo_url,record_wins,record_losses,record_draws,created_at')
+      .select('id,slug,full_name,nickname,bio,exact_weight,discipline,disciplines,nationalities,city,state,country,country_code,gym_name,instagram,experience_level,photo_url,record_wins,record_losses,record_draws,created_at')
       .eq(isUuidIdentifier(identifier) ? 'id' : 'slug', identifier)
       .maybeSingle();
     if (error || !data) return null;

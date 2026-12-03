@@ -41,7 +41,7 @@ const APP_STATUS_CLASSES: Record<string, string> = {
 type ApplicationWithFighter = EventApplication & {
   fighters: {
     profiles: { full_name: string; city: string | null };
-    weight_class: string | null;
+    exact_weight: number | null;
     disciplines: string[];
     photo_url: string | null;
   };
@@ -373,7 +373,7 @@ export default function PromoterDashboardPage() {
                                   <div>
                                     <p className="text-sm font-bold text-zinc-900">{f?.profiles?.full_name ?? '—'}</p>
                                     <p className="text-xs mt-0.5" style={{ color: '#5A5A5A' }}>
-                                      {f?.weight_class ?? '—'} · {f?.profiles?.city ?? '—'}
+                                      {f?.exact_weight ? `${f.exact_weight} kg` : '—'} · {f?.profiles?.city ?? '—'}
                                     </p>
                                     {f?.disciplines && f.disciplines.length > 0 && (
                                       <div className="flex flex-wrap gap-1 mt-1">

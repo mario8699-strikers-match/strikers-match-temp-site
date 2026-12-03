@@ -14,13 +14,7 @@ import type { Profile, Fighter, SponsorshipOffer } from '@/types';
 
 type FighterWithProfile = Fighter & { profiles: { full_name: string; city: string | null } };
 type OfferWithFighter = SponsorshipOffer & {
-  fighters?: { profiles?: { full_name: string; city: string | null }; weight_class: string | null; photo_url: string | null };
-};
-
-const WEIGHT_LABELS: Record<string, string> = {
-  minimosca:'Minimosca',mosca:'Mosca',supermosca:'Supermosca',gallo:'Gallo',supergallo:'Supergallo',
-  pluma:'Pluma',superpluma:'Superpluma',ligero:'Ligero',superligero:'Superligero',welter:'Welter',
-  superwelter:'Superwelter',medio:'Medio',supermedio:'Supermedio',semipesado:'Semipesado',crucero:'Crucero',pesado:'Pesado',
+  fighters?: { profiles?: { full_name: string; city: string | null }; exact_weight: number | null; photo_url: string | null };
 };
 
 const STATUS_CLASSES: Record<string, string> = {
@@ -119,7 +113,7 @@ export default function SponsorDashboardPage() {
                       <div>
                         <p className="text-sm font-semibold text-zinc-900">{f?.profiles?.full_name ?? '—'}</p>
                         <p className="text-xs" style={{ color:'#5A5A5A' }}>
-                          {f?.weight_class ? WEIGHT_LABELS[f.weight_class] ?? f.weight_class : '—'}
+                          {f?.exact_weight ? `${f.exact_weight} kg` : '—'}
                           {offer.amount ? ` · $${offer.amount.toLocaleString()} MXN` : ''}
                         </p>
                       </div>
@@ -160,7 +154,7 @@ export default function SponsorDashboardPage() {
                   <div className="p-4">
                     <p className="text-sm font-bold text-zinc-900">{f.profiles?.full_name ?? '—'}</p>
                     <p className="text-xs mt-0.5 mb-3" style={{ color:'#5A5A5A' }}>
-                      {f.weight_class ? WEIGHT_LABELS[f.weight_class] ?? f.weight_class : '—'} · {f.profiles?.city ?? '—'}
+                      {f.exact_weight ? `${f.exact_weight} kg` : '—'} · {f.profiles?.city ?? '—'}
                     </p>
                     <InlineCombatRecord wins={f.record_wins} losses={f.record_losses} draws={f.record_draws} className="mb-3 text-xs" />
                     <button onClick={() => setSelectedFighter(f)}

@@ -91,7 +91,7 @@
       "name": "Nombre",
       "email": "Correo",
       "city": "Ciudad",
-      "weightClass": "Categoría",
+      "weightClass": "Peso actual",
       "record": "Récord",
       "available": "Disponible",
       "verified": "Verificado",
@@ -130,7 +130,7 @@
         "nationality": "Nacionalidad",
         "instagram": "Instagram",
         "discipline": "Disciplina",
-        "weight": "Categoría de peso",
+        "weight": "Peso actual",
         "team": "Club / equipo"
       },
       "confirmHide": "Este peleador será ocultado de otros perfiles de peleadores. Solo administradores, promotores, representantes y patrocinadores podrán verlo.",

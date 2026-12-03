@@ -4,7 +4,7 @@ import type { SponsorshipOffer, Fighter, ServiceResponse } from '@/types';
 type FighterWithProfile = Fighter & { profiles: { full_name: string; city: string | null } };
 
 type OfferWithFighter = SponsorshipOffer & {
-  fighters: { profile_id: string; weight_class: string | null; profiles: { full_name: string; city: string | null } };
+  fighters: { profile_id: string; exact_weight: number | null; profiles: { full_name: string; city: string | null } };
 };
 
 export const sponsorService = {
@@ -12,7 +12,7 @@ export const sponsorService = {
     try {
       const { data, error } = await supabase
         .from('sponsorship_offers')
-        .select('*, fighters(profile_id, weight_class, photo_url, profiles(full_name, city))')
+        .select('*, fighters(profile_id, exact_weight, photo_url, profiles(full_name, city))')
         .eq('sponsor_id', sponsorId)
         .order('created_at', { ascending: false });
 

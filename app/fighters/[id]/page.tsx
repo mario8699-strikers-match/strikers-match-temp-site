@@ -14,7 +14,7 @@ import { requestService } from '@/services/requestService';
 import { authService } from '@/services/authService';
 import { fighterFollowService } from '@/services/fighterFollowService';
 import { supabase } from '@/lib/supabaseClient';
-import { getPrimaryDiscipline, getPublicWeightDisplay } from '@/lib/fighterProfile';
+import { getPrimaryDiscipline } from '@/lib/fighterProfile';
 import { fighterPublicPath } from '@/lib/publicUrls';
 import { canCreateEvent } from '@/lib/eventPermissions';
 import type { Fighter, Profile, Event } from '@/types';
@@ -192,7 +192,9 @@ export default function FighterDetailPage() {
   const canSendRequest = profile && canCreateEvent(profile.role);
   const nationalityCode = fighter.nationalities?.[0];
   const primaryDiscipline = getPrimaryDiscipline(fighter.disciplines);
-  const weight = getPublicWeightDisplay(fighter.weight_class, fighter.exact_weight);
+  const weight = fighter.exact_weight != null && Number.isFinite(fighter.exact_weight)
+    ? `${fighter.exact_weight} kg`
+    : null;
 
   return (
     <div className="min-h-screen bg-white flex flex-col">

@@ -1,5 +1,4 @@
 import { isValidSocialMediaIdentifier } from '@/lib/socialMedia';
-import { normalizeDisciplineList } from '@/lib/disciplines';
 import type { Fighter, ManualFighter, Profile } from '@/types';
 
 export const FIGHTER_REGISTRATION_PROFILE_FIELDS = [
@@ -20,17 +19,10 @@ function hasFirstAndLastName(value?: string | null) {
   return (value?.trim().split(/\s+/u).filter(Boolean).length ?? 0) >= 2;
 }
 
-function primaryDisciplineDoesNotRequireWeightClass(
-  disciplines: Array<string | null | undefined> | null | undefined,
-  fallback?: string | null,
-) {
-  return normalizeDisciplineList(disciplines, fallback)[0]?.toLocaleLowerCase() === 'low kick';
-}
-
 export function getMissingFighterRegistrationProfileFields(
   fighter: Pick<
     Fighter,
-    'photo_url' | 'nationalities' | 'disciplines' | 'weight_class' | 'gym_name'
+    'photo_url' | 'nationalities' | 'disciplines' | 'exact_weight' | 'gym_name'
   >,
   profile: Pick<Profile, 'full_name'> &
     Partial<Pick<Profile, 'country' | 'country_code' | 'instagram'>>,
@@ -45,10 +37,7 @@ export function getMissingFighterRegistrationProfileFields(
     missing.push('instagram');
   }
   if (!fighter.disciplines?.some((discipline) => discipline?.trim())) missing.push('discipline');
-  if (
-    !fighter.weight_class?.trim()
-    && !primaryDisciplineDoesNotRequireWeightClass(fighter.disciplines)
-  ) {
+  if (fighter.exact_weight == null || fighter.exact_weight <= 0) {
     missing.push('weight');
   }
   if (!fighter.gym_name?.trim()) missing.push('team');
@@ -67,7 +56,7 @@ export function getMissingManualFighterProfileFields(
     | 'instagram'
     | 'disciplines'
     | 'discipline'
-    | 'weight_class'
+    | 'exact_weight'
     | 'gym_name'
   >,
 ): FighterRegistrationProfileField[] {
@@ -86,10 +75,7 @@ export function getMissingManualFighterProfileFields(
   ) {
     missing.push('discipline');
   }
-  if (
-    !fighter.weight_class?.trim()
-    && !primaryDisciplineDoesNotRequireWeightClass(fighter.disciplines, fighter.discipline)
-  ) {
+  if (fighter.exact_weight == null || fighter.exact_weight <= 0) {
     missing.push('weight');
   }
   if (!fighter.gym_name?.trim()) missing.push('team');

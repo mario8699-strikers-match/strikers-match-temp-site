@@ -14,11 +14,7 @@ import {
   DISCIPLINE_OPTIONS,
   GENERIC_WEIGHT_CLASS_OPTIONS,
   calculateAgeOnDate,
-  getCombatWeightGroups,
-  getCombatWeightGroupsForAge,
   inferCombatWeightCategory,
-  restrictWeightGroupsToEvent,
-  sanitizeWeightClasses,
 } from '@/lib/combatWeightCategories';
 import { supabase } from '@/lib/supabaseClient';
 import { disciplineMatches, normalizeDisciplineList, sortDisciplines } from '@/lib/disciplines';
@@ -53,7 +49,7 @@ type PlatformFighter = Fighter & { profiles?: { full_name: string; city: string 
 type EventApplicationWithFighter = EventApplication & {
   fighters: {
     profiles: { full_name: string; city: string | null; date_of_birth: string | null };
-    weight_class: string | null;
+    exact_weight: number | null;
     disciplines: string[];
     photo_url: string | null;
   };
@@ -395,7 +391,7 @@ export default function EventParticipantsPage() {
           ),
           numberValue(selectedForm.exact_weight),
           event?.weight_classes_needed ?? []
-        ) ?? (selectedForm.weight_class || application.fighter_weight_class || ''),
+        ) ?? selectedForm.weight_class,
         gym_name: application.corner_name ?? selectedForm.gym_name,
         availability_confirmed: application.confirm_availability || selectedForm.availability_confirmed,
         weight_confirmed: application.confirm_weight || selectedForm.weight_confirmed,
@@ -575,7 +571,7 @@ export default function EventParticipantsPage() {
             >
               <option value="">{fighterSearch.trim() ? t('events.engine.participantsPage.selectSearchResult') : t('events.engine.participantsPage.typeNameFirst')}</option>
               {existingFighterCandidates.map((fighter) => (
-                <option key={fighter.id} value={fighter.id}>{existingFighterName(fighter, source, t('events.engine.participantsPage.unnamedProfile'))} · {weightClassLabel(fighter.weight_class)}</option>
+                <option key={fighter.id} value={fighter.id}>{existingFighterName(fighter, source, t('events.engine.participantsPage.unnamedProfile'))} · {fighter.exact_weight != null ? `${fighter.exact_weight} kg` : '—'}</option>
               ))}
             </select>
             <ExistingFighterSearchResultCount query={fighterSearch} count={existingFighterCandidates.length} />
@@ -623,7 +619,7 @@ export default function EventParticipantsPage() {
                 <div>
                   <p className="font-bold text-zinc-900">{application.fighters?.profiles?.full_name ?? '—'}</p>
                   <p className="mt-1 text-xs text-zinc-600">
-                    {application.fighter_discipline ?? t('events.engine.matchmaking.pendingDiscipline')} · {application.fighter_weight_class ?? weightClassLabel(application.fighters?.weight_class)}
+                    {application.fighter_discipline ?? t('events.engine.matchmaking.pendingDiscipline')} · {application.fighters?.exact_weight ? `${application.fighters.exact_weight} kg` : '—'}
                   </p>
                 </div>
                 <button type="button" onClick={() => prepareAcceptedApplication(application)} className="min-h-11 bg-[#C0001E] px-4 py-3 text-xs font-bold uppercase text-white">
@@ -813,16 +809,6 @@ function ParticipantFields({
         <SelectField label={t('events.engine.participantsPage.fields.discipline')} value={form.discipline} onChange={(value) => changeAndInferWeightCategory('discipline', value)} options={disciplineOptions(form.discipline, t)} />
         <TextField label={t('events.engine.participantsPage.fields.dateOfBirth')} type="date" value={form.date_of_birth} onChange={(value) => changeAndInferWeightCategory('date_of_birth', value)} />
         <GenderDivisionCheckboxes value={form.gender_division} onChange={(value) => change('gender_division', value)} />
-        <WeightCategoryField
-          discipline={form.discipline}
-          dateOfBirth={form.date_of_birth}
-          eventDate={eventDate}
-          eventWeightClasses={eventWeightClasses}
-          exactWeight={form.exact_weight}
-          value={form.weight_class}
-          onChange={(value) => change('weight_class', value)}
-          t={t}
-        />
         <TextField label={t('events.engine.participantsPage.fields.actualWeight')} type="number" value={form.exact_weight} onChange={(value) => changeAndInferWeightCategory('exact_weight', value)} />
         <p className="text-xs text-zinc-500">{t('events.engine.participantsPage.weightSyncHelp')}</p>
         <TextField label={t('events.engine.participantsPage.fields.requestedWeight')} type="number" value={form.requested_weight_kg} onChange={(value) => change('requested_weight_kg', value)} />
@@ -876,7 +862,7 @@ function toPayload(form: ParticipantForm): EventParticipantPayload {
   return {
     full_name: clean(form.full_name), nickname: clean(form.nickname), photo_url: clean(form.photo_url), phone: clean(form.phone), email: clean(form.email),
     city: clean(form.city), state: clean(form.state), country: clean(form.country), date_of_birth: clean(form.date_of_birth), gender_division: clean(form.gender_division),
-    weight_class: clean(form.weight_class), exact_weight: numberValue(form.exact_weight), requested_weight_kg: numberValue(form.requested_weight_kg),
+    exact_weight: numberValue(form.exact_weight), requested_weight_kg: numberValue(form.requested_weight_kg),
     acceptable_weight_min_kg: numberValue(form.acceptable_weight_min_kg), acceptable_weight_max_kg: numberValue(form.acceptable_weight_max_kg),
     discipline: clean(form.discipline), ruleset: clean(form.ruleset), preferred_rulesets: form.ruleset ? [form.ruleset.trim()] : [], bout_format: clean(form.bout_format),
     experience_level: form.experience_level, skill_rating: numberValue(form.skill_rating), record_wins: numberValue(form.record_wins), record_losses: numberValue(form.record_losses), record_draws: numberValue(form.record_draws),
@@ -951,7 +937,7 @@ function selectExistingParticipant(
       calculateAgeOnDate(fighter.profiles?.date_of_birth ?? '', eventDate) ?? fighter.age ?? null,
       fighter.exact_weight,
       eventWeightClasses
-    ) ?? fighter.weight_class ?? '';
+    ) ?? '';
     const selectedRecord = getDisciplineRecord(fighter.discipline_records, discipline, {
       wins: fighter.record_wins ?? 0,
       losses: fighter.record_losses ?? 0,
@@ -980,7 +966,7 @@ function selectExistingParticipant(
       calculateAgeOnDate(fighter.date_of_birth ?? '', eventDate),
       fighter.exact_weight,
       eventWeightClasses
-    ) ?? fighter.weight_class ?? '';
+    ) ?? '';
     const selectedRecord = getDisciplineRecord(fighter.discipline_records, discipline, {
       wins: fighter.record_wins ?? 0,
       losses: fighter.record_losses ?? 0,
@@ -1021,10 +1007,6 @@ function commaList(value: string) { return value.split(',').map((item) => item.t
 function formatKg(value: number | null) { return value == null ? '—' : `${value} kg`; }
 function formatRange(minimum: number | null, maximum: number | null) { return minimum == null && maximum == null ? '—' : `${minimum ?? '—'}–${maximum ?? '—'} kg`; }
 function weightClassLabel(value: string | null) { return value ? (WEIGHT_CLASS_LABELS[value] ?? value) : 'peso pendiente'; }
-function weightClassOptions(current: string) {
-  if (!current || WEIGHT_CLASS_LABELS[current]) return GENERIC_WEIGHT_CLASS_OPTIONS;
-  return [GENERIC_WEIGHT_CLASS_OPTIONS[0], [current, `${current} (valor actual)`], ...GENERIC_WEIGHT_CLASS_OPTIONS.slice(1)];
-}
 function disciplineOptions(current: string, t: TFunction<'events'>) {
   const options = [['', t('events.engine.participantsPage.selectDiscipline')], ...DISCIPLINE_OPTIONS.map((discipline) => [discipline, discipline])];
   if (!current || DISCIPLINE_OPTIONS.includes(current)) return options;
@@ -1035,48 +1017,6 @@ function FieldGroup({ title, children }: { title: string; children: React.ReactN
 function TextField({ label, value, onChange, type = 'text', placeholder }: { label: string; value: string; onChange: (value: string) => void; type?: string; placeholder?: string }) { return <label><span className="mb-1 block text-xs font-bold uppercase text-zinc-600">{label}</span><input type={type} min={type === 'number' ? 0 : undefined} value={value} placeholder={placeholder} onChange={(input) => onChange(input.target.value)} className="min-h-11 w-full border border-zinc-300 px-3 text-sm" /></label>; }
 function SelectField({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: string[][] }) { return <label><span className="mb-1 block text-xs font-bold uppercase text-zinc-600">{label}</span><select value={value} onChange={(input) => onChange(input.target.value)} className="min-h-11 w-full border border-zinc-300 bg-white px-3 text-sm">{options.map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></label>; }
 function ReadOnlyField({ label, value }: { label: string; value: string }) { return <div><span className="mb-1 block text-xs font-bold uppercase text-zinc-600">{label}</span><div className="flex min-h-11 items-center border border-zinc-200 bg-zinc-50 px-3 text-sm text-zinc-600">{value}</div></div>; }
-function WeightCategoryField({ discipline, dateOfBirth, eventDate, eventWeightClasses, exactWeight, value, onChange, t }: { discipline: string; dateOfBirth: string; eventDate: string | null; eventWeightClasses: string[]; exactWeight: string; value: string; onChange: (value: string) => void; t: TFunction<'events'> }) {
-  const ageAtEvent = calculateAgeOnDate(dateOfBirth, eventDate);
-  const inferredCategory = inferCombatWeightCategory(discipline, ageAtEvent, numberValue(exactWeight), eventWeightClasses);
-  const allGroups = getCombatWeightGroups(discipline);
-  const configuredWeightClasses = sanitizeWeightClasses(eventWeightClasses);
-  if (allGroups.length === 0) {
-    const configuredOptions = configuredWeightClasses.length > 0
-      ? [['', t('events.engine.participantsPage.selectCategory')], ...configuredWeightClasses.map((weightClass) => [weightClass, WEIGHT_CLASS_LABELS[weightClass] ?? weightClass])]
-      : weightClassOptions(value);
-    const options = value && !configuredOptions.some(([key]) => key === value)
-      ? [configuredOptions[0], [value, t('events.engine.participantsPage.currentValue', { value })], ...configuredOptions.slice(1)]
-      : configuredOptions;
-    return <SelectField label={t('events.engine.participantsPage.fields.weightCategory')} value={value} onChange={onChange} options={options} />;
-  }
-
-  const ageGroups = getCombatWeightGroupsForAge(discipline, ageAtEvent);
-  const visibleGroups = restrictWeightGroupsToEvent(ageGroups, configuredWeightClasses);
-  const visibleWeights = new Set(visibleGroups.flatMap((group) => group.weights));
-  const preservesCurrentValue = Boolean(value) && !visibleWeights.has(value);
-
-  return (
-    <label>
-      <span className="mb-1 block text-xs font-bold uppercase text-zinc-600">{t('events.engine.participantsPage.ageWeightCategory')}</span>
-      <select value={value} onChange={(input) => onChange(input.target.value)} className="min-h-11 w-full border border-zinc-300 bg-white px-3 text-sm">
-        <option value="">{t('events.engine.participantsPage.selectCategory')}</option>
-        {preservesCurrentValue && <option value={value}>{t('events.engine.participantsPage.currentValue', { value })}</option>}
-        {visibleGroups.map((group) => (
-          <optgroup key={group.group} label={group.group}>
-            {group.weights.map((weight) => <option key={`${group.group}:${weight}`} value={weight}>{weight}</option>)}
-          </optgroup>
-        ))}
-      </select>
-      <span className="mt-1 block text-xs text-zinc-500">
-        {inferredCategory
-          ? t('events.engine.participantsPage.categoryInferred', { category: inferredCategory })
-          : ageAtEvent == null
-          ? t('events.engine.participantsPage.addBirthDateHelp')
-          : t('events.engine.participantsPage.eventAgeGroups', { age: ageAtEvent, groups: visibleGroups.map((group) => group.group).join(', ') })}
-      </span>
-    </label>
-  );
-}
 function CheckField({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) { return <label className="flex min-h-11 items-center gap-3 border border-zinc-300 p-3 text-sm"><input type="checkbox" checked={checked} onChange={(input) => onChange(input.target.checked)} className="h-4 w-4 accent-[#C0001E]" />{label}</label>; }
 function ModeButton({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) { return <button type="button" onClick={onClick} className={`min-h-11 border px-4 py-3 text-xs font-bold uppercase ${active ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-300 text-zinc-700'}`}>{label}</button>; }
 function FilterButton({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) { return <button type="button" onClick={onClick} className={`min-h-11 border px-3 py-2 text-[11px] font-bold uppercase ${active ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-300 bg-white text-zinc-700'}`}>{label}</button>; }

@@ -12,7 +12,12 @@
  */
 
 import { supabase } from '@/lib/supabaseClient';
-import { sanitizeWeightClass, sanitizeWeightClasses } from '@/lib/combatWeightCategories';
+import {
+  calculateAgeOnDate,
+  inferCombatWeightCategory,
+  sanitizeWeightClass,
+  sanitizeWeightClasses,
+} from '@/lib/combatWeightCategories';
 import type { FighterWithProfile, MatchResult } from '@/types';
 
 // ── Ordered weight classes for neighbor matching ──
@@ -26,6 +31,7 @@ const WEIGHT_ORDER = [
 interface MatchmakingEvent {
   weight_class_needed?: string | null;
   weight_classes_needed?: string[];
+  disciplines_needed?: string[];
   city?: string | null;
   event_date?: string | null;
 }
@@ -73,18 +79,35 @@ function isDateNearRange(eventDate: string, from: string | null, to: string | nu
 }
 
 // ── Scoring Functions ───────────────────────────
-function scoreWeight(fighter: FighterWithProfile, eventWeights: string[]): { score: number; reason: string | null } {
-  if (!fighter.weight_class || eventWeights.length === 0) return { score: 0, reason: null };
+function scoreWeight(
+  fighter: FighterWithProfile,
+  event: MatchmakingEvent,
+  eventWeights: string[],
+): { score: number; reason: string | null } {
+  if (eventWeights.length === 0) return { score: 0, reason: null };
+
+  const discipline = event.disciplines_needed?.find((value) => fighter.disciplines?.includes(value))
+    ?? fighter.disciplines?.[0]
+    ?? event.disciplines_needed?.[0]
+    ?? '';
+  const age = calculateAgeOnDate(fighter.profiles?.date_of_birth ?? '', event.event_date ?? null);
+  const matchmakingWeightClass = inferCombatWeightCategory(
+    discipline,
+    age,
+    fighter.exact_weight,
+    eventWeights,
+  ) ?? fighter.weight_class;
+  if (!matchmakingWeightClass) return { score: 0, reason: null };
 
   // Exact match
-  if (eventWeights.includes(fighter.weight_class)) {
+  if (eventWeights.includes(matchmakingWeightClass)) {
     return { score: 40, reason: 'Peso exacto' };
   }
 
   // Neighbor match (within +/-1 class of any event weight)
   for (const ew of eventWeights) {
     const neighbors = getWeightNeighbors(ew);
-    if (neighbors.includes(fighter.weight_class)) {
+    if (neighbors.includes(matchmakingWeightClass)) {
       return { score: 25, reason: 'Peso cercano' };
     }
   }
@@ -156,21 +179,12 @@ export async function getRecommendedFighters(
     }
 
     // Pre-filter query: only available, non-hidden fighters
-    let query = supabase
+    const query = supabase
       .from('fighters')
-      .select('*, profiles(full_name, email, city, is_banned, reliability_score, total_matches, cancellations, no_shows)')
+      .select('*, profiles(full_name, email, city, date_of_birth, is_banned, reliability_score, total_matches, cancellations, no_shows)')
       .eq('is_available', true)
       .neq('is_hidden', true)
       .limit(100);
-
-    // Weight class pre-filter: exact + neighbors
-    if (targetWeights.length > 0) {
-      const allWeights = new Set(targetWeights);
-      for (const w of targetWeights) {
-        for (const n of getWeightNeighbors(w)) allWeights.add(n);
-      }
-      query = query.in('weight_class', Array.from(allWeights));
-    }
 
     // Timeout: abort if query takes too long
     const controller = new AbortController();
@@ -215,7 +229,7 @@ export async function getRecommendedFighters(
 
     // Score each fighter
     const results: MatchResult[] = candidateFighters.map((fighter) => {
-      const weight = scoreWeight(fighter, targetWeights);
+      const weight = scoreWeight(fighter, event, targetWeights);
       const location = scoreLocation(fighter, event.city ?? null);
       const availability = scoreAvailability(fighter, event.event_date ?? null);
       const shortNotice = scoreShortNotice(fighter);

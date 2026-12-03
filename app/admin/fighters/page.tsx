@@ -297,7 +297,7 @@ export default function AdminFightersPage() {
                 <dt className="text-zinc-500">{t('admin.fighters.city')}:</dt>
                 <dd className="text-zinc-700">{fighter.profiles.city ?? '—'}</dd>
                 <dt className="text-zinc-500">{t('admin.fighters.weightClass')}:</dt>
-                <dd className="text-zinc-700">{fighter.weight_class ?? '—'}</dd>
+                <dd className="text-zinc-700">{fighter.exact_weight != null ? `${fighter.exact_weight} kg` : '—'}</dd>
                 <dt className="text-zinc-500">{t('admin.fighters.record')}:</dt>
                 <dd className="text-zinc-700"><InlineCombatRecord wins={fighter.record_wins} losses={fighter.record_losses} draws={fighter.record_draws} winLabel="W" lossLabel="L" drawLabel="D" /></dd>
                 <dt className="text-zinc-500">{t('admin.fighters.available')}:</dt>
@@ -382,7 +382,7 @@ export default function AdminFightersPage() {
                     {fighter.profiles.city ?? '—'}
                   </td>
                   <td className="px-4 py-3 text-zinc-600 whitespace-nowrap">
-                    {fighter.weight_class ?? '—'}
+                    {fighter.exact_weight != null ? `${fighter.exact_weight} kg` : '—'}
                   </td>
                   <td className="px-4 py-3 text-zinc-600 whitespace-nowrap">
                     <InlineCombatRecord wins={fighter.record_wins} losses={fighter.record_losses} draws={fighter.record_draws} winLabel="W" lossLabel="L" drawLabel="D" />
@@ -590,7 +590,7 @@ export default function AdminFightersPage() {
                   <dt className="text-zinc-500">{t('admin.fighters.creatorEmail')}:</dt>
                   <dd className="break-all text-zinc-700">{mf.profiles?.email ?? '—'}</dd>
                   <dt className="text-zinc-500">{t('admin.fighters.weightClass')}:</dt>
-                  <dd className="text-zinc-700">{mf.weight_class ?? '—'}</dd>
+                  <dd className="text-zinc-700">{mf.exact_weight != null ? `${mf.exact_weight} kg` : '—'}</dd>
                   <dt className="text-zinc-500">Record:</dt>
                   <dd className="text-zinc-700"><InlineCombatRecord wins={mf.record_wins} losses={mf.record_losses} draws={mf.record_draws} winLabel="W" lossLabel="L" drawLabel="D" /></dd>
                   <dt className="text-zinc-500">{t('admin.fighters.city')}:</dt>
@@ -683,7 +683,7 @@ export default function AdminFightersPage() {
                       {mf.profiles?.email ?? '—'}
                     </td>
                     <td className="px-4 py-3 text-zinc-600 whitespace-nowrap">
-                      {mf.weight_class ?? '—'}
+                      {mf.exact_weight != null ? `${mf.exact_weight} kg` : '—'}
                     </td>
                     <td className="px-4 py-3 text-zinc-600 whitespace-nowrap">
                       <InlineCombatRecord wins={mf.record_wins} losses={mf.record_losses} draws={mf.record_draws} winLabel="W" lossLabel="L" drawLabel="D" />

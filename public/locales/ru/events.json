@@ -13,7 +13,7 @@
         "nationality": "Гражданство и флаг",
         "instagram": "Действительный Instagram",
         "discipline": "Основной вид единоборств",
-        "weight": "Весовая категория",
+        "weight": "Текущий вес",
         "team": "Клуб, зал или команда"
       }
     },
@@ -964,6 +964,7 @@
       "disciplineMismatchBody": "Для этого мероприятия требуется{{required}}, но ваши дисциплины —{{current}}. Вы все еще можете подать заявку.",
       "unspecified": "не указан",
       "competitionDiscipline": "Дисциплина, в которой вы будете соревноваться",
+      "confirmCurrentWeight": "Я подтверждаю, что мой текущий вес в профиле {{weight}} кг указан верно.",
       "confirmAvailability": "Я подтверждаю, что я доступен на",
       "cancel": "Отмена",
       "sendApplication": "Отправить заявку",

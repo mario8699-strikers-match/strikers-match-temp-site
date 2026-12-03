@@ -237,9 +237,6 @@ export function EventsPageClient({ initialEvents }: EventsPageClientProps) {
                       {event.city && (
                         <p>{event.city}{event.venue ? ` — ${event.venue}` : ''}</p>
                       )}
-                      {event.weight_class_needed && (
-                        <p>{t(`events.weightClasses.${event.weight_class_needed}`, { defaultValue: event.weight_class_needed })}</p>
-                      )}
                       {event.purse_amount && (
                         <p>{formatPurse(event.purse_amount, event.currency)}</p>
                       )}

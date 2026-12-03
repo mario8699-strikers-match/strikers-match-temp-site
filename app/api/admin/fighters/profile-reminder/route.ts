@@ -15,7 +15,7 @@ export const runtime = 'nodejs';
 
 type ReminderFighter = Pick<
   Fighter,
-  'id' | 'photo_url' | 'nationalities' | 'disciplines' | 'weight_class' | 'gym_name'
+  'id' | 'photo_url' | 'nationalities' | 'disciplines' | 'exact_weight' | 'gym_name'
 > & {
   profiles: Pick<
     Profile,
@@ -34,7 +34,7 @@ type ReminderManualFighter = Pick<
   | 'instagram'
   | 'disciplines'
   | 'discipline'
-  | 'weight_class'
+  | 'exact_weight'
   | 'gym_name'
 > & {
   profiles: {
@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
         .from('manual_fighters')
         .select(`
           id, full_name, photo_url, country, country_code, nationalities, instagram,
-          disciplines, discipline, weight_class, gym_name,
+          disciplines, discipline, exact_weight, gym_name,
           profiles:manager_id!inner(full_name, email, role, preferred_language, is_banned)
         `)
         .eq('id', body.manualFighterId)
@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
       const { data, error } = await admin
         .from('fighters')
         .select(`
-          id, photo_url, nationalities, disciplines, weight_class, gym_name,
+          id, photo_url, nationalities, disciplines, exact_weight, gym_name,
           profiles!inner(full_name, email, country, country_code, instagram, preferred_language, is_banned)
         `)
         .eq('id', body.fighterId!)

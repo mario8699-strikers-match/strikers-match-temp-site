@@ -11,7 +11,12 @@
  */
 
 import { supabase } from '@/lib/supabaseClient';
-import { sanitizeWeightClass, sanitizeWeightClasses } from '@/lib/combatWeightCategories';
+import {
+  calculateAgeOnDate,
+  inferCombatWeightCategory,
+  sanitizeWeightClass,
+  sanitizeWeightClasses,
+} from '@/lib/combatWeightCategories';
 import type { FighterWithProfile, EmergencyMatchResult, ServiceResponse } from '@/types';
 
 // ── Weight class order for neighbor matching ──
@@ -24,6 +29,7 @@ const WEIGHT_ORDER = [
 interface EmergencyEvent {
   weight_class_needed?: string | null;
   weight_classes_needed?: string[];
+  disciplines_needed?: string[];
   city?: string | null;
   event_date?: string | null;
 }
@@ -47,7 +53,7 @@ export async function findEmergencyReplacements(
     // Pre-filter: available, non-hidden fighters, prefer short_notice_ready
     const { data: fighters, error } = await supabase
       .from('fighters')
-      .select('*, profiles(full_name, city, is_banned)')
+      .select('*, profiles(full_name, city, date_of_birth, is_banned)')
       .eq('is_available', true)
       .neq('is_hidden', true)
       .order('short_notice_ready', { ascending: false })
@@ -98,12 +104,23 @@ export async function findEmergencyReplacements(
       }
 
       // 3) Weight Match (0–20)
-      if (fighter.weight_class && targetWeights.length > 0) {
-        if (targetWeights.includes(fighter.weight_class)) {
+      const discipline = event.disciplines_needed?.find((value) => fighter.disciplines?.includes(value))
+        ?? fighter.disciplines?.[0]
+        ?? event.disciplines_needed?.[0]
+        ?? '';
+      const age = calculateAgeOnDate(fighter.profiles?.date_of_birth ?? '', event.event_date ?? null);
+      const matchmakingWeightClass = inferCombatWeightCategory(
+        discipline,
+        age,
+        fighter.exact_weight,
+        targetWeights,
+      ) ?? fighter.weight_class;
+      if (matchmakingWeightClass && targetWeights.length > 0) {
+        if (targetWeights.includes(matchmakingWeightClass)) {
           score += 20;
         } else {
           // Close match: neighbor class
-          const isClose = targetWeights.some((tw) => getWeightNeighbors(tw).includes(fighter.weight_class!));
+          const isClose = targetWeights.some((tw) => getWeightNeighbors(tw).includes(matchmakingWeightClass));
           if (isClose) score += 10;
         }
       }

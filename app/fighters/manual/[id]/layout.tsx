@@ -17,7 +17,7 @@ function description(fighter: NonNullable<Awaited<ReturnType<typeof getPublicMan
   const country = fighter.country;
   const details = [
     disciplines,
-    fighter.weight_class,
+    fighter.exact_weight != null ? `${fighter.exact_weight} kg` : null,
     `${fighter.record_wins}–${fighter.record_losses}–${fighter.record_draws}`,
     joinLocationParts([fighter.city, fighter.state, country]),
   ].filter(Boolean).join(' · ');

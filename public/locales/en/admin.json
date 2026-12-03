@@ -91,7 +91,7 @@
       "name": "Name",
       "email": "Email",
       "city": "City",
-      "weightClass": "Weight Class",
+      "weightClass": "Current weight",
       "record": "Record",
       "available": "Available",
       "verified": "Verified",
@@ -130,7 +130,7 @@
         "nationality": "Nationality",
         "instagram": "Instagram",
         "discipline": "Discipline",
-        "weight": "Weight category",
+        "weight": "Current weight",
         "team": "Club / team"
       },
       "confirmHide": "This fighter will be hidden from other fighter profiles. Only admins, promoters, managers, and sponsors will be able to see them.",

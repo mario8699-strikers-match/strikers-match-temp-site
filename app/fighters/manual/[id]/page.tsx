@@ -11,7 +11,7 @@ import { manualFighterService } from '@/services/manualFighterService';
 import { eventService } from '@/services/eventService';
 import { requestService } from '@/services/requestService';
 import { authService } from '@/services/authService';
-import { getPrimaryDiscipline, getPublicWeightDisplay } from '@/lib/fighterProfile';
+import { getPrimaryDiscipline } from '@/lib/fighterProfile';
 import { manualFighterPublicPath } from '@/lib/publicUrls';
 import { canCreateEvent } from '@/lib/eventPermissions';
 import { useTranslation } from 'react-i18next';
@@ -108,7 +108,9 @@ export default function ManualFighterDetailPage() {
   const creatorRole = fighter.profiles?.role ?? 'manager';
   const nationalityCode = fighter.nationalities?.[0];
   const primaryDiscipline = getPrimaryDiscipline(fighter.disciplines, fighter.discipline);
-  const weight = getPublicWeightDisplay(fighter.weight_class, fighter.exact_weight);
+  const weight = fighter.exact_weight != null && Number.isFinite(fighter.exact_weight)
+    ? `${fighter.exact_weight} kg`
+    : null;
 
   return (
     <div className="min-h-screen bg-white flex flex-col">

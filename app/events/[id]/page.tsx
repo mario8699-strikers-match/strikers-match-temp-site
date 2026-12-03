@@ -18,11 +18,6 @@ import { getMissingFighterRegistrationProfileFields } from '@/lib/fighterRegistr
 import { eventPublicPath } from '@/lib/publicUrls';
 import {
   DISCIPLINE_OPTIONS,
-  GENERIC_WEIGHT_CLASS_OPTIONS,
-  calculateAgeOnDate,
-  getCombatWeightGroupsForAge,
-  inferCombatWeightCategory,
-  restrictWeightGroupsToEvent,
   sanitizeWeightClasses,
 } from '@/lib/combatWeightCategories';
 import { getRecommendedFighters } from '@/services/matchmakingService';
@@ -65,7 +60,7 @@ const APP_STATUS_CLASSES: Record<string, string> = {
 type ApplicationWithFighter = EventApplication & {
   fighters: {
     profiles: { full_name: string; city: string | null };
-    weight_class: string | null;
+    exact_weight: number | null;
     disciplines: string[];
     photo_url: string | null;
   };
@@ -106,7 +101,6 @@ export default function EventDetailPage() {
   const [applyConfirmWeight, setApplyConfirmWeight] = useState(false);
   const [applyConfirmAvailability, setApplyConfirmAvailability] = useState(false);
   const [applyCornerName, setApplyCornerName] = useState('');
-  const [applyWeightClass, setApplyWeightClass] = useState('');
   const [applyDiscipline, setApplyDiscipline] = useState('');
   const [applyBelt, setApplyBelt] = useState('');
   const [applying, setApplying] = useState(false);
@@ -227,12 +221,6 @@ export default function EventDetailPage() {
               (ev.disciplines_needed ?? []).length === 0 || (ev.disciplines_needed ?? []).includes(discipline)
             ) ?? f.disciplines?.[0] ?? (ev.disciplines_needed ?? [])[0] ?? '';
             setApplyDiscipline(preferredDiscipline);
-            setApplyWeightClass(inferCombatWeightCategory(
-              preferredDiscipline,
-              calculateAgeOnDate(p.date_of_birth ?? '', ev.event_date),
-              f.exact_weight,
-              ev.weight_classes_needed
-            ) ?? '');
             setApplyOpen(true);
           }
 
@@ -523,12 +511,6 @@ export default function EventDetailPage() {
     const { data, error } = await eventService.applyToEvent(event.id, myFighter.id, {
       message: applyMessage,
       fighter_discipline: applyDiscipline || undefined,
-      fighter_weight_class: applyWeightClass || inferCombatWeightCategory(
-        applyDiscipline,
-        calculateAgeOnDate(profile?.date_of_birth ?? '', event?.event_date ?? null),
-        myFighter.exact_weight,
-        event?.weight_classes_needed
-      ) || undefined,
       jiu_jitsu_belt: applyBelt || undefined,
       confirm_weight: applyConfirmWeight,
       confirm_availability: applyConfirmAvailability,
@@ -536,7 +518,7 @@ export default function EventDetailPage() {
     });
     setApplying(false);
     if (error) { setApplyError(t('events.detail.applicationFailed')); }
-    else { setMyApplication(data); setApplyOpen(false); setApplyMessage(''); setApplyCornerName(''); setApplyConfirmWeight(false); setApplyConfirmAvailability(false); setApplyWeightClass(''); setApplyDiscipline(''); setApplyBelt(''); }
+    else { setMyApplication(data); setApplyOpen(false); setApplyMessage(''); setApplyCornerName(''); setApplyConfirmWeight(false); setApplyConfirmAvailability(false); setApplyDiscipline(''); setApplyBelt(''); }
   };
 
   const handleWithdraw = async () => {
@@ -561,12 +543,6 @@ export default function EventDetailPage() {
       event.disciplines_needed.length === 0 || event.disciplines_needed.includes(discipline)
     ) ?? myFighter.disciplines?.[0] ?? event.disciplines_needed[0] ?? '';
     setApplyDiscipline(preferredDiscipline);
-    setApplyWeightClass(inferCombatWeightCategory(
-      preferredDiscipline,
-      calculateAgeOnDate(profile?.date_of_birth ?? '', event.event_date),
-      myFighter.exact_weight,
-      event.weight_classes_needed
-    ) ?? '');
     setApplyOpen(true);
   };
 
@@ -602,25 +578,11 @@ export default function EventDetailPage() {
 
   // Discipline mismatch warning for fighters
   const eventDisciplines = event.disciplines_needed ?? [];
-  const eventWeightClasses = sanitizeWeightClasses(event.weight_classes_needed);
   const hasLegacyMultipleWeightClass = (event.weight_classes_needed ?? [])
     .some((weightClass) => weightClass.trim().toLowerCase() === 'multiple');
   const fighterDisciplines = myFighter?.disciplines ?? [];
   const hasMismatch = isFighter && myFighter && eventDisciplines.length > 0 &&
     !fighterDisciplines.some((d) => eventDisciplines.includes(d));
-  const applicantAge = calculateAgeOnDate(profile?.date_of_birth ?? '', event.event_date);
-  const inferredApplicantWeightClass = inferCombatWeightCategory(
-    applyDiscipline,
-    applicantAge,
-    myFighter?.exact_weight,
-    eventWeightClasses
-  );
-  const applicantWeightGroups = restrictWeightGroupsToEvent(
-    getCombatWeightGroupsForAge(applyDiscipline, applicantAge),
-    eventWeightClasses
-  );
-  const genericApplicantWeightClasses = GENERIC_WEIGHT_CLASS_OPTIONS.slice(1)
-    .filter(([value]) => eventWeightClasses.length === 0 || eventWeightClasses.includes(value));
   const participatePath = `${eventPublicPath(event)}?action=participate`;
   const participateLoginHref = `/login?next=${encodeURIComponent(participatePath)}`;
   const participateRegisterHref = `/register?next=${encodeURIComponent(participatePath)}`;
@@ -747,19 +709,6 @@ export default function EventDetailPage() {
               <DetailRow label={t('events.fields.status')} value={t(`events.status.${event.status}`)} />
             </div>
 
-            {/* Weight classes needed pills */}
-            {eventWeightClasses.length > 0 && (
-              <div className="border border-zinc-100 p-6">
-                <p className="text-xs font-bold tracking-widest uppercase mb-3" style={{ color: '#9A9A9A' }}>{t('events.detail.requiredWeightCategories')}</p>
-                <div className="flex flex-wrap gap-2">
-                  {eventWeightClasses.map((wc) => (
-                    <span key={wc} className="text-xs font-bold px-3 py-1.5 uppercase tracking-wide bg-[#0A0A0A] text-white">
-                      {t(`events.weightClasses.${wc}`, { defaultValue: wc })}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
             {hasLegacyMultipleWeightClass && canOperateThisEvent && (
               <div className="border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                 {t('events.detail.legacyMultiple')}
@@ -835,15 +784,7 @@ export default function EventDetailPage() {
                           <div className="flex flex-wrap gap-2">
                             {(event.disciplines_needed ?? []).map((d) => (
                               <button key={d} type="button"
-                                onClick={() => {
-                                  setApplyDiscipline(d);
-                                  setApplyWeightClass(inferCombatWeightCategory(
-                                    d,
-                                    applicantAge,
-                                    myFighter.exact_weight,
-                                    eventWeightClasses
-                                  ) ?? '');
-                                }}
+                                onClick={() => setApplyDiscipline(d)}
                                 className={`px-3 py-1.5 text-xs font-bold tracking-wide uppercase border transition-colors ${
                                   applyDiscipline === d
                                     ? 'bg-[#C0001E] text-white border-[#C0001E]'
@@ -855,58 +796,6 @@ export default function EventDetailPage() {
                           </div>
                         </div>
                       )}
-
-                      {/* Weight class selector — discipline-aware */}
-                      <div>
-                        <label className="block text-xs font-bold tracking-widest uppercase mb-2" style={{ color: '#5A5A5A' }}>
-                          {t('events.detail.weightCategory')} <span className="text-red-500">*</span>
-                        </label>
-
-                        {inferredApplicantWeightClass && (
-                          <p className="mb-3 text-xs text-emerald-700">
-                            {t('events.detail.autoCategoryPrefix')} <strong>{inferredApplicantWeightClass}</strong>. {t('events.detail.autoCategorySuffix')}
-                          </p>
-                        )}
-
-                        {applicantWeightGroups.length > 0 ? (
-                          /* Striking / grappling disciplines: grouped by age/division */
-                          <div className="space-y-4">
-                            {applicantWeightGroups.map((grp) => (
-                              <div key={grp.group}>
-                                <p className="text-xs font-semibold text-zinc-500 uppercase tracking-widest mb-1.5">{grp.group}</p>
-                                <div className="flex flex-wrap gap-2">
-                                  {grp.weights.map((wc) => (
-                                    <button key={wc} type="button"
-                                      onClick={() => setApplyWeightClass(wc)}
-                                      className={`px-3 py-1.5 text-xs font-bold tracking-wide border transition-colors ${
-                                        applyWeightClass === wc
-                                          ? 'bg-[#C0001E] text-white border-[#C0001E]'
-                                          : 'bg-white text-zinc-600 border-zinc-300 hover:border-zinc-500'
-                                      }`}>
-                                      {wc}
-                                    </button>
-                                  ))}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          /* All other disciplines: generic flat list */
-                          <div className="flex flex-wrap gap-2">
-                            {genericApplicantWeightClasses.map(([value, label]) => (
-                              <button key={value} type="button"
-                                onClick={() => setApplyWeightClass(value)}
-                                className={`px-3 py-1.5 text-xs font-bold tracking-wide uppercase border transition-colors ${
-                                  applyWeightClass === value
-                                    ? 'bg-[#C0001E] text-white border-[#C0001E]'
-                                    : 'bg-white text-zinc-600 border-zinc-300 hover:border-zinc-500'
-                                }`}>
-                                {label}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
 
                       {/* BJJ Belt selector — only when event requires Jiu-Jitsu */}
                       {(event.disciplines_needed ?? []).includes('Jiu-Jitsu') && (
@@ -977,7 +866,7 @@ export default function EventDetailPage() {
 
                       {/* Confirmations */}
                       <div className="space-y-2">
-                        {eventWeightClasses.length > 0 && (
+                        {myFighter.exact_weight != null && (
                           <label className="flex items-start gap-3 cursor-pointer group">
                             <input
                               type="checkbox"
@@ -986,11 +875,7 @@ export default function EventDetailPage() {
                               className="mt-0.5 h-4 w-4 accent-[#C0001E] flex-shrink-0"
                             />
                             <span className="text-xs text-zinc-700">
-                              Confirmo que puedo pelear en{' '}
-                              {eventWeightClasses.length === 1
-                                ? <span className="font-bold">{t('events.detail.singleCategory', { category: eventWeightClasses[0] })}</span>
-                                : <span className="font-bold">{t('events.detail.multipleCategories', { categories: eventWeightClasses.join(', ') })}</span>
-                              }
+                              {t('events.detail.confirmCurrentWeight', { weight: myFighter.exact_weight })}
                             </span>
                           </label>
                         )}
@@ -1253,18 +1138,12 @@ export default function EventDetailPage() {
                             <div>
                               <p className="text-sm font-bold text-zinc-900">{f?.profiles?.full_name ?? '—'}</p>
                               <p className="text-xs mt-0.5" style={{ color: '#5A5A5A' }}>
-                                {f?.weight_class ?? '—'} · {f?.profiles?.city ?? '—'}
+                                {f?.exact_weight ? `${f.exact_weight} kg` : '—'} · {f?.profiles?.city ?? '—'}
                               </p>
                               {app.fighter_discipline && (
                                 <p className="text-xs mt-1">
                                   <span className="font-bold text-zinc-700">{t('events.detail.discipline')}:</span>{' '}
                                   <span className="px-2 py-0.5 text-xs font-bold uppercase tracking-wide bg-zinc-900 text-white">{app.fighter_discipline}</span>
-                                </p>
-                              )}
-                              {app.fighter_weight_class && (
-                                <p className="text-xs mt-1">
-                                  <span className="font-bold text-zinc-700">{t('events.detail.fightsAt')}:</span>{' '}
-                                  <span className="px-2 py-0.5 text-xs font-bold uppercase tracking-wide bg-[#C0001E] text-white">{app.fighter_weight_class}</span>
                                 </p>
                               )}
                               {app.jiu_jitsu_belt && (

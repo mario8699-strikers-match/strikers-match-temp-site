@@ -15,25 +15,6 @@ import type { FighterFollowWithFighter, Profile } from '@/types';
 
 const FOLLOWS_PAGE_SIZE = 20;
 
-const WEIGHT_LABELS: Record<string, string> = {
-  minimosca: 'Minimosca',
-  mosca: 'Mosca',
-  supermosca: 'Supermosca',
-  gallo: 'Gallo',
-  supergallo: 'Supergallo',
-  pluma: 'Pluma',
-  superpluma: 'Superpluma',
-  ligero: 'Ligero',
-  superligero: 'Superligero',
-  welter: 'Welter',
-  superwelter: 'Superwelter',
-  medio: 'Medio',
-  supermedio: 'Supermedio',
-  semipesado: 'Semipesado',
-  crucero: 'Crucero',
-  pesado: 'Pesado',
-};
-
 export default function SpectatorDashboardPage() {
   const { t } = useTranslation('spectator');
   const [profile, setProfile] = useState<Profile | null | undefined>(undefined);
@@ -241,10 +222,9 @@ function SpectatorFighterCard({
   const fighterName = fighter.profiles?.full_name ?? t('spectator.fighterFallback');
   const age = getAge(fighter.profiles?.date_of_birth);
   const bouts = (fighter.record_wins ?? 0) + (fighter.record_losses ?? 0) + (fighter.record_draws ?? 0);
-  const division = fighter.weight_class ? (WEIGHT_LABELS[fighter.weight_class] ?? fighter.weight_class) : '—';
   const disciplines = fighter.disciplines?.length ? fighter.disciplines.join(', ') : '—';
   const primaryDiscipline = fighter.disciplines?.[0] ?? 'box';
-  const weight = fighter.exact_weight ? `${fighter.exact_weight} kg` : division;
+  const weight = fighter.exact_weight ? `${fighter.exact_weight} kg` : '—';
 
   return (
     <article className="overflow-hidden border border-zinc-200 bg-white p-3 sm:p-5 lg:p-6">
@@ -308,7 +288,6 @@ function SpectatorFighterCard({
         </div>
 
         <div className="grid grid-cols-1 gap-x-10 gap-y-2 self-start md:grid-cols-2">
-          <InfoRow label={t('spectator.profileStats.division')} value={division} />
           <InfoRow label={t('spectator.profileStats.status')} value={fighter.is_available ? t('spectator.available') : t('spectator.unavailable')} tone={fighter.is_available ? 'green' : 'muted'} />
           <InfoRow label={t('spectator.profileStats.followers')} value={String(followerCount)} />
           <InfoRow label={t('spectator.profileStats.discipline')} value={disciplines} />

@@ -14,12 +14,6 @@ import type { Profile, Fighter, ManualFighter } from '@/types';
 
 type FighterWithProfile = Fighter & { profiles: { full_name: string; city: string | null } };
 
-const WEIGHT_LABELS: Record<string, string> = {
-  minimosca:'Minimosca',mosca:'Mosca',supermosca:'Supermosca',gallo:'Gallo',supergallo:'Supergallo',
-  pluma:'Pluma',superpluma:'Superpluma',ligero:'Ligero',superligero:'Superligero',welter:'Welter',
-  superwelter:'Superwelter',medio:'Medio',supermedio:'Supermedio',semipesado:'Semipesado',crucero:'Crucero',pesado:'Pesado',
-};
-
 export default function ManagerProfilePage() {
   const { t } = useTranslation('common');
   const router = useRouter();
@@ -330,7 +324,7 @@ export default function ManagerProfilePage() {
                   <div>
                     <p className="text-sm font-bold text-zinc-900">{f.profiles?.full_name}</p>
                     <p className="text-xs mt-0.5" style={{ color: '#5A5A5A' }}>
-                      {f.weight_class ? WEIGHT_LABELS[f.weight_class] ?? f.weight_class : '—'} · {f.profiles?.city ?? '—'}
+                      {f.exact_weight ? `${f.exact_weight} kg` : '—'} · {f.profiles?.city ?? '—'}
                     </p>
                     <InlineCombatRecord wins={f.record_wins} losses={f.record_losses} draws={f.record_draws} className="mt-1 text-xs" />
                     <span className={`inline-block mt-1 text-xs font-bold px-1.5 py-0.5 uppercase tracking-widest ${f.experience_level === 'pro' ? 'bg-[#C0001E] text-white' : 'bg-zinc-100 text-zinc-600'}`}>
@@ -358,7 +352,7 @@ export default function ManagerProfilePage() {
                     {f.nickname && <span className="text-xs text-zinc-400">&ldquo;{f.nickname}&rdquo;</span>}
                   </div>
                   <p className="text-xs mt-0.5" style={{ color: '#5A5A5A' }}>
-                    {f.weight_class ? WEIGHT_LABELS[f.weight_class] ?? f.weight_class : '—'} · {f.city ?? '—'}
+                    {f.exact_weight ? `${f.exact_weight} kg` : '—'} · {f.city ?? '—'}
                   </p>
                   <InlineCombatRecord wins={f.record_wins} losses={f.record_losses} draws={f.record_draws} className="mt-1 text-xs" />
                   <div className="flex gap-2 mt-1.5">

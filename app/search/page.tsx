@@ -16,20 +16,6 @@ import { supabase } from '@/lib/supabaseClient';
 import { fighterPublicPath, manualFighterPublicPath } from '@/lib/publicUrls';
 import type { FighterWithProfile, ManualFighter } from '@/types';
 
-const WEIGHT_CLASSES = [
-  'minimosca', 'mosca', 'supermosca', 'gallo', 'supergallo',
-  'pluma', 'superpluma', 'ligero', 'superligero', 'welter',
-  'superwelter', 'medio', 'supermedio', 'semipesado', 'crucero', 'pesado',
-];
-
-const WEIGHT_LABELS: Record<string, string> = {
-  minimosca: 'Minimosca', mosca: 'Mosca', supermosca: 'Supermosca',
-  gallo: 'Gallo', supergallo: 'Supergallo', pluma: 'Pluma',
-  superpluma: 'Superpluma', ligero: 'Ligero', superligero: 'Superligero',
-  welter: 'Welter', superwelter: 'Superwelter', medio: 'Medio',
-  supermedio: 'Supermedio', semipesado: 'Semipesado', crucero: 'Crucero', pesado: 'Pesado',
-};
-
 const PAGE_SIZE = 12;
 const ROSTER_PAGE_SIZE = 12;
 
@@ -43,7 +29,6 @@ export default function SearchPage() {
   }, []);
 
   // ── Filter state ──────────────────────────
-  const [weightClass, setWeightClass] = useState('');
   const [city, setCity] = useState('');
   const [debouncedCity, setDebouncedCity] = useState('');
   const [shortNotice, setShortNotice] = useState(false);
@@ -77,7 +62,6 @@ export default function SearchPage() {
 
   // ── React Query for fighter search ────────
   const filters = {
-    weight_class: weightClass || undefined,
     city: debouncedCity || undefined,
     short_notice_ready: shortNotice || undefined,
     is_available: available || undefined,
@@ -111,14 +95,13 @@ export default function SearchPage() {
     () =>
       (manualAll ?? []).filter((m) => {
         if (managerId && m.manager_id !== managerId) return false;
-        if (weightClass && m.weight_class !== weightClass) return false;
         if (debouncedCity && !(m.city ?? '').toLowerCase().includes(debouncedCity.toLowerCase())) return false;
         if (available && !m.is_available) return false;
         // short_notice_ready not tracked on manual fighters — exclude when set
         if (shortNotice) return false;
         return true;
       }),
-    [manualAll, managerId, weightClass, debouncedCity, available, shortNotice]
+    [manualAll, managerId, debouncedCity, available, shortNotice]
   );
 
   const rosterTotalPages = Math.ceil(manualFighters.length / ROSTER_PAGE_SIZE);
@@ -157,7 +140,7 @@ export default function SearchPage() {
           if (
             old.is_available !== updated.is_available ||
             old.short_notice_ready !== updated.short_notice_ready ||
-            old.weight_class !== updated.weight_class
+            old.exact_weight !== updated.exact_weight
           ) {
             queryClient.invalidateQueries({ queryKey: ['fighters'] });
           }
@@ -202,27 +185,7 @@ export default function SearchPage() {
         </div>
 
         {/* Filters */}
-        <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          {/* Weight class */}
-          <div>
-            <label className="block text-xs font-bold tracking-widest uppercase mb-1" style={{ color: '#5A5A5A' }}>
-              {t('fighters.search.division')}
-            </label>
-            <select
-              value={weightClass}
-              onChange={(e) => {
-                setWeightClass(e.target.value);
-                resetResultPages();
-              }}
-              className="w-full border border-zinc-300 px-3 py-2 text-sm text-zinc-900 bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900"
-            >
-              <option value="">{t('fighters.search.allDivisions')}</option>
-              {WEIGHT_CLASSES.map((wc) => (
-                <option key={wc} value={wc}>{WEIGHT_LABELS[wc]}</option>
-              ))}
-            </select>
-          </div>
-
+        <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
           {/* City */}
           <div>
             <label className="block text-xs font-bold tracking-widest uppercase mb-1" style={{ color: '#5A5A5A' }}>
@@ -378,11 +341,6 @@ export default function SearchPage() {
 
                   {/* Tags */}
                   <div className="flex flex-wrap gap-1">
-                    {fighter.weight_class && (
-                      <span className="text-xs bg-zinc-100 text-zinc-700 px-2 py-0.5">
-                        {WEIGHT_LABELS[fighter.weight_class] ?? fighter.weight_class}
-                      </span>
-                    )}
                     <span className="text-xs bg-zinc-100 text-zinc-700 px-2 py-0.5">
                       {followerCounts[fighter.id] ?? 0} {(followerCounts[fighter.id] ?? 0) === 1 ? t('fighters.follower') : t('fighters.followers')}
                     </span>
@@ -478,11 +436,6 @@ export default function SearchPage() {
                       </div>
                     )}
                     <div className="flex flex-wrap gap-1">
-                      {mf.weight_class && (
-                        <span className="text-xs bg-zinc-100 text-zinc-700 px-2 py-0.5">
-                          {WEIGHT_LABELS[mf.weight_class] ?? mf.weight_class}
-                        </span>
-                      )}
                       {mf.is_available && (
                         <span className="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5">{t('fighters.search.available')}</span>
                       )}
