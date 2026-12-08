@@ -111,6 +111,31 @@ export const adminService = {
     }
   },
 
+  async setFighterProfileCreator(
+    profileId: string,
+    enabled: boolean,
+  ): Promise<ServiceResponse<null>> {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) return { data: null, error: 'unauthorized' };
+      const response = await fetch('/api/admin/fighter-profile-creator', {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ profileId, enabled }),
+      });
+      const payload = await response.json().catch(() => ({})) as { updated?: boolean; error?: string };
+      if (!response.ok || !payload.updated) {
+        return { data: null, error: payload.error ?? 'role_update_failed' };
+      }
+      return { data: null, error: null };
+    } catch {
+      return { data: null, error: 'role_update_failed' };
+    }
+  },
+
   async getAllFighters(): Promise<ServiceResponse<FighterWithProfile[]>> {
     try {
       const { data, error } = await supabase

@@ -201,6 +201,16 @@
       "invalidUrl": "Ingresa un enlace público completo que comience con http:// o https://.",
       "saveError": "No se pudieron guardar los videos de combate. Intenta de nuevo."
     },
+    "creatorPortal": {
+      "workspace": "Alta restringida de peleadores", "restrictedAccess": "Acceso restringido", "title": "Crear cuenta de peleador",
+      "description": "Crea únicamente el acceso y la base del perfil. El peleador recibirá un correo seguro para crear su propia contraseña y completar sus datos.",
+      "passwordSafety": "No se muestra ni comparte una contraseña temporal. Una contraseña aleatoria protege la cuenta hasta que el peleador use el enlace único de configuración.",
+      "checking": "Verificando acceso restringido…", "signOut": "Cerrar sesión", "backToAdmin": "Volver a administración", "fullName": "Nombre completo del peleador *", "fullNamePlaceholder": "Nombre y apellido", "email": "Correo del peleador *", "emailLanguage": "Idioma de la invitación",
+      "createAndSend": "Crear perfil y enviar acceso", "creating": "Creando y enviando…", "auditLabel": "Tu historial de altas", "recentProfiles": "Perfiles recientes", "loading": "Cargando tus perfiles recientes…", "empty": "Todavía no has creado cuentas de peleadores desde este espacio.",
+      "copyLink": "Copiar enlace del perfil", "resend": "Reenviar correo de acceso", "sending": "Enviando…", "created": "Se creó la cuenta de {{name}} y se envió el correo de acceso seguro.", "resent": "Se envió un nuevo correo de acceso seguro a {{email}}.", "linkCopied": "Se copió el enlace público del perfil.",
+      "status": { "sent": "Enviado", "resent": "Reenviado", "failed": "Falló el correo" },
+      "errors": { "invalid_full_name": "Ingresa el nombre y apellido del peleador.", "invalid_email": "Ingresa un correo válido del peleador.", "email_already_registered": "Ese correo ya pertenece a una cuenta de StrikersMatch.", "creation_rate_limited": "Se alcanzó el límite de altas por hora. Intenta más tarde.", "email_service_unavailable": "El servicio de correo no está configurado.", "invitation_send_failed": "La cuenta se creó, pero no se pudo enviar el correo de acceso. Usa reenviar en el historial.", "fighter_creation_failed": "No se pudo crear la cuenta del peleador.", "fighter_profile_not_ready": "No se pudo preparar el perfil. No se conservó una cuenta incompleta.", "receipt_load_failed": "No se pudo cargar tu historial de altas.", "generic": "No se pudo completar la solicitud. Intenta de nuevo." }
+    },
     "search": {
       "label": "Buscar atleta",
       "placeholder": "Nombre, ciudad, gimnasio, peso o disciplina",

@@ -6,6 +6,7 @@ export type UserRole =
   | 'manager'
   | 'sponsor'
   | 'admin'
+  | 'fighter_profile_creator'
   | 'gyms_academies'
   | 'recovery_wellness'
   | 'gear_apparel'

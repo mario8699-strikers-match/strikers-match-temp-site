@@ -36,6 +36,13 @@ export async function redirectAfterAuth(profile: Profile | null, nextPath?: stri
     }
   }
 
+  // Restricted profile creators always land in their isolated workspace. A
+  // caller-provided `next` path must never broaden this role's access.
+  if (role === 'fighter_profile_creator') {
+    window.location.href = '/fighter-onboarding';
+    return;
+  }
+
   if (safeNextPath) {
     window.location.href = safeNextPath;
     return;

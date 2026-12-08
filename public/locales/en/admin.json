@@ -11,6 +11,8 @@
     "nav": {
       "dashboard": "Dashboard",
       "users": "Users",
+      "admins": "Administrators",
+      "fighterOnboarding": "Create fighter accounts",
       "fighters": "Fighters",
       "emails": "Emails",
       "promoters": "Promoters",
@@ -28,6 +30,14 @@
       "totalFighters": "Total Fighters",
       "totalEvents": "Total Events",
       "pendingVerifications": "Pending Verifications"
+    },
+    "administrators": {
+      "securityLabel": "Security and access",
+      "title": "Administrators",
+      "subtitle": "Only accounts with full StrikersMatch administrator access are listed here.",
+      "name": "Name", "email": "Email", "city": "City", "status": "Status", "created": "Created",
+      "active": "Active", "banned": "Banned", "empty": "No administrator accounts were found.",
+      "restrictedRoleNote": "Restricted fighter profile creators are not administrators and are intentionally excluded from this list."
     },
     "directory": {
       "name": "Name", "email": "Email", "role": "Role", "city": "City", "phone": "Phone", "status": "Status", "actions": "Actions",
@@ -52,6 +62,10 @@
       "banned": "Banned",
       "ban": "Ban",
       "unban": "Unban",
+      "makeFighterCreator": "Grant fighter onboarding",
+      "revokeFighterCreator": "Revoke fighter onboarding",
+      "confirmFighterCreator": "Grant this spectator restricted fighter-onboarding access? They will not receive administrator access.",
+      "confirmRevokeFighterCreator": "Revoke restricted fighter-onboarding access and return this account to spectator access?",
       "confirmBan": "Ban this user? They will lose access to the platform.",
       "confirmUnban": "Unban this user? They will regain platform access.",
       "noUsers": "No users registered yet.",
@@ -62,6 +76,7 @@
         "manager": "Manager",
         "sponsor": "Sponsor",
         "admin": "Admin",
+        "fighter_profile_creator": "Restricted fighter profile creator",
         "gyms_academies": "Gym / Academy",
         "recovery_wellness": "Recovery and wellness",
         "gear_apparel": "Gear and apparel",

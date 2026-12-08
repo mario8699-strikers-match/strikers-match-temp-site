@@ -11,6 +11,8 @@
     "nav": {
       "dashboard": "Panel",
       "users": "Usuarios",
+      "admins": "Administradores",
+      "fighterOnboarding": "Crear cuentas de peleadores",
       "fighters": "Atletas",
       "emails": "Correos",
       "promoters": "Promotores",
@@ -28,6 +30,14 @@
       "totalFighters": "Atletas Totales",
       "totalEvents": "Eventos Totales",
       "pendingVerifications": "Verificaciones Pendientes"
+    },
+    "administrators": {
+      "securityLabel": "Seguridad y acceso",
+      "title": "Administradores",
+      "subtitle": "Aquí aparecen únicamente las cuentas con acceso administrativo completo a StrikersMatch.",
+      "name": "Nombre", "email": "Correo", "city": "Ciudad", "status": "Estado", "created": "Creada",
+      "active": "Activa", "banned": "Bloqueada", "empty": "No se encontraron cuentas administradoras.",
+      "restrictedRoleNote": "Los creadores restringidos de perfiles de peleadores no son administradores y no aparecen en esta lista."
     },
     "directory": {
       "name": "Nombre", "email": "Correo", "role": "Rol", "city": "Ciudad", "phone": "Teléfono", "status": "Estado", "actions": "Acciones",
@@ -52,6 +62,10 @@
       "banned": "Baneado",
       "ban": "Banear",
       "unban": "Desbanear",
+      "makeFighterCreator": "Dar acceso para alta de peleadores",
+      "revokeFighterCreator": "Quitar acceso para alta de peleadores",
+      "confirmFighterCreator": "¿Dar a este espectador acceso restringido para crear perfiles? No tendrá acceso administrativo.",
+      "confirmRevokeFighterCreator": "¿Quitar el acceso restringido y regresar esta cuenta al rol de espectador?",
       "confirmBan": "¿Banear a este usuario? No podrá acceder a la plataforma.",
       "confirmUnban": "¿Desbanear a este usuario? Recuperará acceso a la plataforma.",
       "noUsers": "No hay usuarios registrados.",
@@ -62,6 +76,7 @@
         "manager": "Representante",
         "sponsor": "Patrocinador",
         "admin": "Admin",
+        "fighter_profile_creator": "Creador restringido de perfiles",
         "gyms_academies": "Gimnasio / Academia",
         "recovery_wellness": "Recuperación y bienestar",
         "gear_apparel": "Ropa y equipo",

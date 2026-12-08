@@ -31,6 +31,28 @@ const NAV_ITEMS = [
     ),
   },
   {
+    href: '/admin/admins',
+    label: 'admin.nav.admins',
+    exact: false,
+    icon: (
+      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
+          d="M12 3l7 3v5c0 4.5-2.8 8.1-7 10-4.2-1.9-7-5.5-7-10V6l7-3zm-2 8l1.5 1.5L15 9" />
+      </svg>
+    ),
+  },
+  {
+    href: '/fighter-onboarding',
+    label: 'admin.nav.fighterOnboarding',
+    exact: false,
+    icon: (
+      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
+          d="M12 4v16m8-8H4M7 7a3 3 0 116 0v1H7V7zm8 5h4v7h-4v-7z" />
+      </svg>
+    ),
+  },
+  {
     href: '/admin/fighters',
     label: 'admin.nav.fighters',
     exact: false,

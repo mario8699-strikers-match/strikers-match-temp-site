@@ -19,6 +19,7 @@ const NOINDEX_PATHS = [
   '/register',
   '/forgot-password',
   '/reset-password',
+  '/fighter-onboarding',
   '/pricing/success',
   '/search',
   '/admin',

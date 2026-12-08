@@ -34,6 +34,7 @@ function profileLink(role: string): { labelKey: string; href: string }[] {
     case 'manager':  return [{ labelKey: 'nav.myDashboard', href: '/manager/dashboard' }, { labelKey: 'nav.analytics', href: '/promoter/analytics' }, { labelKey: 'nav.myProfile', href: '/manager/profile' }];
     case 'sponsor':  return [{ labelKey: 'nav.myDashboard', href: '/sponsor/dashboard' }, { labelKey: 'nav.myProfile', href: '/profile' }];
     case 'admin':    return [{ labelKey: 'nav.admin', href: '/admin' }];
+    case 'fighter_profile_creator': return [{ labelKey: 'nav.fighterOnboarding', href: '/fighter-onboarding' }];
     default:
       if (VENDOR_ROLES.includes(role as typeof VENDOR_ROLES[number])) {
         return [{ labelKey: 'nav.myProfile', href: '/vendor/profile' }];
@@ -128,7 +129,11 @@ export function Navbar({ activePage }: NavbarProps) {
     ? t(`promoters:promoters.team.roles.${promoterTeamRole}.label`)
     : profile?.role;
   const userLinks = profile ? profileLink(profile.role) : [];
-  if (profile && !userLinks.some((link) => link.href === '/following')) {
+  if (
+    profile
+    && profile.role !== 'fighter_profile_creator'
+    && !userLinks.some((link) => link.href === '/following')
+  ) {
     userLinks.push({ labelKey: 'nav.following', href: '/following' });
   }
   if (
