@@ -136,6 +136,28 @@ export const adminService = {
     }
   },
 
+  async deleteUser(userId: string): Promise<ServiceResponse<null>> {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) return { data: null, error: 'unauthorized' };
+
+      const response = await fetch(`/api/admin/users/${encodeURIComponent(userId)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      const payload = await response.json().catch(() => ({})) as {
+        deleted?: boolean;
+        error?: string;
+      };
+      if (!response.ok || !payload.deleted) {
+        return { data: null, error: payload.error ?? 'user_delete_failed' };
+      }
+      return { data: null, error: null };
+    } catch {
+      return { data: null, error: 'user_delete_failed' };
+    }
+  },
+
   async getAllFighters(): Promise<ServiceResponse<FighterWithProfile[]>> {
     try {
       const { data, error } = await supabase

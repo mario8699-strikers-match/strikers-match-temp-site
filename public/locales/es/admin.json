@@ -62,13 +62,22 @@
       "banned": "Baneado",
       "ban": "Banear",
       "unban": "Desbanear",
+      "delete": "Eliminar permanentemente",
       "makeFighterCreator": "Dar acceso para alta de peleadores",
       "revokeFighterCreator": "Quitar acceso para alta de peleadores",
       "confirmFighterCreator": "¿Dar a este espectador acceso restringido para crear perfiles? No tendrá acceso administrativo.",
       "confirmRevokeFighterCreator": "¿Quitar el acceso restringido y regresar esta cuenta al rol de espectador?",
       "confirmBan": "¿Banear a este usuario? No podrá acceder a la plataforma.",
       "confirmUnban": "¿Desbanear a este usuario? Recuperará acceso a la plataforma.",
+      "confirmDelete": "¿Eliminar permanentemente esta cuenta? Se eliminarán su acceso y los datos de perfil vinculados en cascada. Esta acción no se puede deshacer.",
       "noUsers": "No hay usuarios registrados.",
+      "errors": {
+        "cannot_delete_self": "No puedes eliminar la cuenta de administrador que estás usando.",
+        "cannot_delete_last_admin": "No se puede eliminar la última cuenta de administrador.",
+        "user_has_protected_records": "Este usuario tiene registros financieros o de auditoría protegidos y no puede eliminarse automáticamente. Primero conserva o reasigna esos registros.",
+        "user_not_found": "Este usuario ya no existe.",
+        "user_delete_failed": "No se pudo eliminar el usuario. Inténtalo de nuevo."
+      },
       "roles": {
         "fighter": "Atleta",
         "spectator": "Espectador",

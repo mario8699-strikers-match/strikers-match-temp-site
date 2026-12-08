@@ -62,13 +62,22 @@
       "banned": "Banned",
       "ban": "Ban",
       "unban": "Unban",
+      "delete": "Delete permanently",
       "makeFighterCreator": "Grant fighter onboarding",
       "revokeFighterCreator": "Revoke fighter onboarding",
       "confirmFighterCreator": "Grant this spectator restricted fighter-onboarding access? They will not receive administrator access.",
       "confirmRevokeFighterCreator": "Revoke restricted fighter-onboarding access and return this account to spectator access?",
       "confirmBan": "Ban this user? They will lose access to the platform.",
       "confirmUnban": "Unban this user? They will regain platform access.",
+      "confirmDelete": "Permanently delete this user account? This removes their login and cascade-linked profile data and cannot be undone.",
       "noUsers": "No users registered yet.",
+      "errors": {
+        "cannot_delete_self": "You cannot delete the administrator account you are currently using.",
+        "cannot_delete_last_admin": "The final administrator account cannot be deleted.",
+        "user_has_protected_records": "This user has protected financial or audit records and cannot be deleted automatically. Preserve or reassign those records first.",
+        "user_not_found": "This user no longer exists.",
+        "user_delete_failed": "The user could not be deleted. Try again."
+      },
       "roles": {
         "fighter": "Fighter",
         "spectator": "Spectator",

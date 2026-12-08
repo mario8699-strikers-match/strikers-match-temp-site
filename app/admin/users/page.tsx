@@ -3,11 +3,12 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { adminService } from '@/services/adminService';
+import { authService } from '@/services/authService';
 import type { Profile } from '@/types';
 
 type Confirm = {
   userId: string;
-  action: 'ban' | 'unban' | 'grant_creator' | 'revoke_creator';
+  action: 'ban' | 'unban' | 'grant_creator' | 'revoke_creator' | 'delete';
 } | null;
 
 export default function AdminUsersPage() {
@@ -18,13 +19,16 @@ export default function AdminUsersPage() {
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [acting, setActing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
 
   useEffect(() => {
-    adminService.getAllUsers().then(({ data }) => {
-      setUsers(data ?? []);
+    Promise.all([adminService.getAllUsers(), authService.getSession()]).then(([usersResult, sessionResult]) => {
+      setUsers(usersResult.data ?? []);
+      setCurrentUserId(sessionResult.data?.user?.id ?? null);
+      if (usersResult.error) setError(t('admin.errors.generic'));
       setLoading(false);
     });
-  }, []);
+  }, [t]);
 
   const handleAction = async () => {
     if (!confirm) return;
@@ -35,15 +39,27 @@ export default function AdminUsersPage() {
       ? await adminService.banUser(confirm.userId)
       : confirm.action === 'unban'
         ? await adminService.unbanUser(confirm.userId)
-        : await adminService.setFighterProfileCreator(
-            confirm.userId,
-            confirm.action === 'grant_creator',
-          );
+        : confirm.action === 'delete'
+          ? await adminService.deleteUser(confirm.userId)
+          : await adminService.setFighterProfileCreator(
+              confirm.userId,
+              confirm.action === 'grant_creator',
+            );
 
     if (result.error) {
-      setError(t('admin.errors.generic'));
+      const knownErrors = new Set([
+        'cannot_delete_self',
+        'cannot_delete_last_admin',
+        'user_has_protected_records',
+        'user_not_found',
+      ]);
+      setError(confirm.action === 'delete'
+        ? knownErrors.has(result.error)
+          ? t(`admin.users.errors.${result.error}`)
+          : t('admin.users.errors.user_delete_failed')
+        : t('admin.errors.generic'));
     } else {
-      setUsers((prev) => prev.map((u) => {
+      setUsers((prev) => confirm.action === 'delete' ? prev.filter((u) => u.id !== confirm.userId) : prev.map((u) => {
         if (u.id !== confirm.userId) return u;
         if (confirm.action === 'ban' || confirm.action === 'unban') {
           return { ...u, is_banned: confirm.action === 'ban' };
@@ -131,6 +147,14 @@ export default function AdminUsersPage() {
                       : t('admin.users.makeFighterCreator')}
                   </button>
                 )}
+                {user.id !== currentUserId && (
+                  <button
+                    onClick={() => setConfirm({ userId: user.id, action: 'delete' })}
+                    className="ml-4 text-xs font-bold text-red-800 hover:underline"
+                  >
+                    {t('admin.users.delete')}
+                  </button>
+                )}
               </div>
             </div>
           ))}
@@ -204,6 +228,14 @@ export default function AdminUsersPage() {
                           : t('admin.users.makeFighterCreator')}
                       </button>
                     )}
+                    {user.id !== currentUserId && (
+                      <button
+                        onClick={() => setConfirm({ userId: user.id, action: 'delete' })}
+                        className="ml-4 text-xs font-bold text-red-800 hover:underline"
+                      >
+                        {t('admin.users.delete')}
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -224,7 +256,9 @@ export default function AdminUsersPage() {
                   ? t('admin.users.confirmUnban')
                   : confirm.action === 'grant_creator'
                     ? t('admin.users.confirmFighterCreator')
-                    : t('admin.users.confirmRevokeFighterCreator')}
+                    : confirm.action === 'revoke_creator'
+                      ? t('admin.users.confirmRevokeFighterCreator')
+                      : t('admin.users.confirmDelete')}
             </p>
             <div className="flex justify-end gap-3">
               <button
@@ -238,7 +272,7 @@ export default function AdminUsersPage() {
                 onClick={handleAction}
                 disabled={acting}
                 className={`px-4 py-2 text-sm font-medium text-white disabled:opacity-50 transition-colors ${
-                  confirm.action === 'ban'
+                  confirm.action === 'ban' || confirm.action === 'delete'
                     ? 'bg-red-600 hover:bg-red-700'
                     : 'bg-emerald-600 hover:bg-emerald-700'
                 }`}
@@ -251,7 +285,9 @@ export default function AdminUsersPage() {
                       ? t('admin.users.unban')
                       : confirm.action === 'grant_creator'
                         ? t('admin.users.makeFighterCreator')
-                        : t('admin.users.revokeFighterCreator')}
+                        : confirm.action === 'revoke_creator'
+                          ? t('admin.users.revokeFighterCreator')
+                          : t('admin.users.delete')}
               </button>
             </div>
           </div>

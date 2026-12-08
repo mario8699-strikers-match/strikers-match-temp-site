@@ -22,6 +22,11 @@ interface CreationReceipt {
   created_at: string;
 }
 
+function normalizeSupportedLanguage(language?: string | null): SupportedLanguage {
+  const locale = language?.split('-')[0];
+  return locale === 'es' || locale === 'ru' ? locale : 'en';
+}
+
 async function authHeaders() {
   const { data: { session } } = await supabase.auth.getSession();
   return session?.access_token
@@ -36,13 +41,15 @@ export default function FighterOnboardingPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
-  const [preferredLanguage, setPreferredLanguage] = useState<SupportedLanguage>('en');
+  const [preferredLanguageOverride, setPreferredLanguageOverride] = useState<SupportedLanguage | null>(null);
   const [receipts, setReceipts] = useState<CreationReceipt[]>([]);
   const [loadingReceipts, setLoadingReceipts] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [resendingId, setResendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const preferredLanguage = preferredLanguageOverride
+    ?? normalizeSupportedLanguage(i18n.resolvedLanguage || i18n.language);
 
   const errorLabel = useCallback((code?: string | null) => {
     if (!code) return t('fighters.creatorPortal.errors.generic');
@@ -51,6 +58,9 @@ export default function FighterOnboardingPage() {
       'creation_rate_limited', 'email_service_unavailable',
       'invitation_send_failed', 'fighter_creation_failed',
       'fighter_profile_not_ready', 'receipt_load_failed',
+      'fighter_profile_update_failed', 'audit_creation_failed',
+      'password_link_failed', 'invalid_receipt', 'receipt_not_found',
+      'creator_access_required',
     ]);
     return known.has(code)
       ? t(`fighters.creatorPortal.errors.${code}`)
@@ -121,7 +131,7 @@ export default function FighterOnboardingPage() {
     setSuccess(t('fighters.creatorPortal.created', { name: payload.receipt.fighter_full_name }));
     setFullName('');
     setEmail('');
-    setPreferredLanguage('en');
+    setPreferredLanguageOverride(null);
     setSubmitting(false);
   };
 
@@ -192,7 +202,7 @@ export default function FighterOnboardingPage() {
                 {t('fighters.creatorPortal.backToAdmin')}
               </a>
             )}
-            <LanguageSwitcher />
+            <LanguageSwitcher variant="dark" />
             <button
               type="button"
               onClick={logout}
@@ -248,7 +258,7 @@ export default function FighterOnboardingPage() {
                 maxLength={254}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                placeholder="fighter@example.com"
+                placeholder={t('fighters.creatorPortal.emailPlaceholder')}
                 className="w-full border border-zinc-700 bg-black px-4 py-3 text-white outline-none placeholder:text-zinc-600 focus:border-[#E00024]"
               />
             </label>
@@ -258,7 +268,7 @@ export default function FighterOnboardingPage() {
               </span>
               <select
                 value={preferredLanguage}
-                onChange={(event) => setPreferredLanguage(event.target.value as SupportedLanguage)}
+                onChange={(event) => setPreferredLanguageOverride(event.target.value as SupportedLanguage)}
                 className="w-full border border-zinc-700 bg-black px-4 py-3 text-white outline-none focus:border-[#E00024]"
               >
                 <option value="en">English</option>
