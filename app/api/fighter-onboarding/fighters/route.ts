@@ -1,14 +1,20 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { buildFighterCreatorInvitationEmail } from '@/lib/fighterCreatorInvitationEmail';
+import { getCountryName, ISO_COUNTRY_CODES } from '@/lib/countries';
+import { DISCIPLINE_OPTIONS, normalizeDiscipline } from '@/lib/disciplines';
+import { MAX_FIGHTER_PROFILE_PHOTOS } from '@/lib/fighterPhotos';
 import {
   authenticateServerRequest,
   createAdminSupabase,
   requestAppUrl,
 } from '@/lib/serverAuth';
 import { fighterPublicPath } from '@/lib/publicUrls';
+import { isValidSocialMediaIdentifier, normalizeSocialMediaIdentifier } from '@/lib/socialMedia';
+import { deleteFromSpaces, uploadToSpaces } from '@/lib/spacesClient';
 
 export const runtime = 'nodejs';
+export const maxDuration = 60;
 
 const PROFILE_RETRY_DELAYS_MS = [0, 150, 350, 750, 1200];
 const createWindows = new Map<string, { count: number; resetAt: number }>();
@@ -19,6 +25,18 @@ interface CreateFighterBody {
   fullName?: string;
   email?: string;
   preferredLanguage?: string;
+  dateOfBirth?: string;
+  exactWeight?: string;
+  heightCm?: string;
+  discipline?: string;
+  recordWins?: string;
+  recordLosses?: string;
+  recordDraws?: string;
+  gymName?: string;
+  instagram?: string;
+  nationalityCode?: string;
+  city?: string;
+  currentCountryCode?: string;
 }
 
 interface AuditReceipt {
@@ -45,6 +63,69 @@ function normalizeLanguage(value?: string): SupportedLanguage {
 
 function isValidEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+const ALLOWED_IMAGE_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'image/avif',
+]);
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+
+function optionalNumber(value: string | undefined) {
+  if (!value?.trim()) return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : Number.NaN;
+}
+
+function validCountryCode(value: string) {
+  return !value || ISO_COUNTRY_CODES.includes(value);
+}
+
+function validDateOfBirth(value: string) {
+  if (!value) return true;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  const oldest = new Date('1900-01-01T00:00:00Z');
+  return !Number.isNaN(date.getTime()) && date >= oldest && date <= new Date();
+}
+
+async function parseCreateRequest(request: NextRequest) {
+  const contentType = request.headers.get('content-type') ?? '';
+  if (!contentType.includes('multipart/form-data')) {
+    return {
+      body: await request.json().catch(() => ({})) as CreateFighterBody,
+      photos: [] as File[],
+    };
+  }
+
+  const formData = await request.formData();
+  const value = (key: string) => {
+    const item = formData.get(key);
+    return typeof item === 'string' ? item : undefined;
+  };
+  return {
+    body: {
+      fullName: value('fullName'),
+      email: value('email'),
+      preferredLanguage: value('preferredLanguage'),
+      dateOfBirth: value('dateOfBirth'),
+      exactWeight: value('exactWeight'),
+      heightCm: value('heightCm'),
+      discipline: value('discipline'),
+      recordWins: value('recordWins'),
+      recordLosses: value('recordLosses'),
+      recordDraws: value('recordDraws'),
+      gymName: value('gymName'),
+      instagram: value('instagram'),
+      nationalityCode: value('nationalityCode'),
+      city: value('city'),
+      currentCountryCode: value('currentCountryCode'),
+    } satisfies CreateFighterBody,
+    photos: formData.getAll('photos').filter((item): item is File => item instanceof File),
+  };
 }
 
 function isRateLimited(userId: string) {
@@ -148,6 +229,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   let creatorId: string | null = null;
   let auditId: string | null = null;
+  const uploadedPhotoKeys: string[] = [];
   try {
     const auth = await requireCreator(request);
     if (auth instanceof NextResponse) return auth;
@@ -156,15 +238,53 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'creation_rate_limited' }, { status: 429 });
     }
 
-    const body = await request.json().catch(() => ({})) as CreateFighterBody;
+    const { body, photos } = await parseCreateRequest(request);
     const fullName = body.fullName?.trim().replace(/\s+/g, ' ') ?? '';
     const email = body.email?.trim().toLowerCase() ?? '';
     const preferredLanguage = normalizeLanguage(body.preferredLanguage);
+    const dateOfBirth = body.dateOfBirth?.trim() ?? '';
+    const exactWeight = optionalNumber(body.exactWeight);
+    const heightCm = optionalNumber(body.heightCm);
+    const discipline = normalizeDiscipline(body.discipline);
+    const recordWins = optionalNumber(body.recordWins) ?? 0;
+    const recordLosses = optionalNumber(body.recordLosses) ?? 0;
+    const recordDraws = optionalNumber(body.recordDraws) ?? 0;
+    const gymName = body.gymName?.trim().replace(/\s+/g, ' ') ?? '';
+    const instagram = body.instagram?.trim() ?? '';
+    const nationalityCode = body.nationalityCode?.trim().toUpperCase() ?? '';
+    const city = body.city?.trim().replace(/\s+/g, ' ') ?? '';
+    const currentCountryCode = body.currentCountryCode?.trim().toUpperCase() ?? '';
     if (fullName.length < 3 || fullName.length > 120 || fullName.split(' ').filter(Boolean).length < 2) {
       return NextResponse.json({ error: 'invalid_full_name' }, { status: 400 });
     }
     if (!isValidEmail(email) || email.length > 254) {
       return NextResponse.json({ error: 'invalid_email' }, { status: 400 });
+    }
+    const validRecord = [recordWins, recordLosses, recordDraws]
+      .every((value) => Number.isInteger(value) && value >= 0 && value <= 999);
+    const validPhysicalData = (
+      (exactWeight == null || (exactWeight >= 15 && exactWeight <= 350))
+      && (heightCm == null || (heightCm >= 80 && heightCm <= 260))
+    );
+    const validDiscipline = !discipline || DISCIPLINE_OPTIONS.includes(discipline);
+    if (
+      !validDateOfBirth(dateOfBirth)
+      || !validPhysicalData
+      || !validRecord
+      || !validDiscipline
+      || gymName.length > 160
+      || city.length > 120
+      || !validCountryCode(nationalityCode)
+      || !validCountryCode(currentCountryCode)
+      || (instagram && !isValidSocialMediaIdentifier('instagram', instagram))
+    ) {
+      return NextResponse.json({ error: 'invalid_profile_details' }, { status: 400 });
+    }
+    if (
+      photos.length > MAX_FIGHTER_PROFILE_PHOTOS
+      || photos.some((photo) => !ALLOWED_IMAGE_TYPES.has(photo.type) || photo.size <= 0 || photo.size > MAX_IMAGE_SIZE)
+    ) {
+      return NextResponse.json({ error: 'invalid_photos' }, { status: 400 });
     }
 
     const admin = createAdminSupabase();
@@ -214,13 +334,86 @@ export async function POST(request: NextRequest) {
       throw new Error('fighter_profile_not_ready');
     }
 
+    const uploadedPhotoUrls: string[] = [];
+    for (const photo of photos) {
+      const extension = photo.type === 'image/jpeg' ? 'jpg' : photo.type.split('/')[1];
+      const key = `users/${createData.user.id}/fighter-photos/${Date.now()}-${randomUUID()}.${extension}`;
+      try {
+        const url = await uploadToSpaces(key, Buffer.from(await photo.arrayBuffer()), photo.type);
+        uploadedPhotoKeys.push(key);
+        uploadedPhotoUrls.push(url);
+      } catch {
+        for (const uploadedKey of uploadedPhotoKeys) {
+          await deleteFromSpaces(uploadedKey).catch(() => undefined);
+        }
+        await admin.auth.admin.deleteUser(createData.user.id);
+        throw new Error('photo_upload_failed');
+      }
+    }
+
     const { error: profileUpdateError } = await admin
       .from('profiles')
-      .update({ preferred_language: preferredLanguage })
+      .update({
+        preferred_language: preferredLanguage,
+        date_of_birth: dateOfBirth || null,
+        city: city || null,
+        country_code: currentCountryCode || null,
+        country: currentCountryCode ? getCountryName(currentCountryCode, 'en') : null,
+        instagram: normalizeSocialMediaIdentifier(instagram),
+        ...(uploadedPhotoUrls[0] ? { photo_url: uploadedPhotoUrls[0] } : {}),
+      })
       .eq('id', createData.user.id);
     if (profileUpdateError) {
+      for (const uploadedKey of uploadedPhotoKeys) {
+        await deleteFromSpaces(uploadedKey).catch(() => undefined);
+      }
       await admin.auth.admin.deleteUser(createData.user.id);
       throw new Error('fighter_profile_update_failed');
+    }
+
+    const { error: fighterUpdateError } = await admin
+      .from('fighters')
+      .update({
+        exact_weight: exactWeight,
+        height_cm: heightCm,
+        gym_name: gymName || null,
+        disciplines: discipline ? [discipline] : [],
+        nationalities: nationalityCode ? [nationalityCode] : [],
+        record_wins: recordWins,
+        record_losses: recordLosses,
+        record_draws: recordDraws,
+        ...(uploadedPhotoUrls[0] ? {
+          photo_url: uploadedPhotoUrls[0],
+          profile_photos: uploadedPhotoUrls,
+        } : {}),
+      })
+      .eq('id', fighter.id);
+    if (fighterUpdateError) {
+      for (const uploadedKey of uploadedPhotoKeys) {
+        await deleteFromSpaces(uploadedKey).catch(() => undefined);
+      }
+      await admin.auth.admin.deleteUser(createData.user.id);
+      throw new Error('fighter_profile_update_failed');
+    }
+
+    if (discipline) {
+      const { error: recordError } = await admin
+        .from('fighter_discipline_records')
+        .upsert({
+          fighter_id: fighter.id,
+          manual_fighter_id: null,
+          discipline,
+          wins: recordWins,
+          losses: recordLosses,
+          draws: recordDraws,
+        }, { onConflict: 'fighter_id,discipline' });
+      if (recordError) {
+        for (const uploadedKey of uploadedPhotoKeys) {
+          await deleteFromSpaces(uploadedKey).catch(() => undefined);
+        }
+        await admin.auth.admin.deleteUser(createData.user.id);
+        throw new Error('fighter_profile_update_failed');
+      }
     }
 
     const publicProfilePath = fighterPublicPath({ id: fighter.id, slug: fighter.slug });
@@ -239,6 +432,9 @@ export async function POST(request: NextRequest) {
       .select('id')
       .single();
     if (auditError || !audit) {
+      for (const uploadedKey of uploadedPhotoKeys) {
+        await deleteFromSpaces(uploadedKey).catch(() => undefined);
+      }
       await admin.auth.admin.deleteUser(createData.user.id);
       throw new Error('audit_creation_failed');
     }
