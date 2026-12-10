@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
-import { getCountryOptions, type CountryOption } from '@/lib/countries';
+import { getCountryName, getCountryOptions, type CountryOption } from '@/lib/countries';
 import { DISCIPLINE_OPTIONS, disciplineI18nKey } from '@/lib/disciplines';
 import { MAX_FIGHTER_PROFILE_PHOTOS } from '@/lib/fighterPhotos';
 import { authService } from '@/services/authService';
@@ -60,6 +60,7 @@ function CountrySearchField({
     const normalized = input.trim().toLocaleLowerCase();
     const match = options.find((option) => (
       option.label.toLocaleLowerCase() === normalized
+      || getCountryName(option.code, 'en').toLocaleLowerCase() === normalized
       || option.code.toLocaleLowerCase() === normalized
     ));
     onChange(match?.code ?? '');
@@ -80,7 +81,12 @@ function CountrySearchField({
         }}
         onBlur={() => {
           resolveCountry(query);
-          if (!options.some((option) => option.label.toLocaleLowerCase() === query.trim().toLocaleLowerCase())) {
+          const normalized = query.trim().toLocaleLowerCase();
+          if (!options.some((option) => (
+            option.label.toLocaleLowerCase() === normalized
+            || getCountryName(option.code, 'en').toLocaleLowerCase() === normalized
+            || option.code.toLocaleLowerCase() === normalized
+          ))) {
             setQuery(selectedLabel);
           }
         }}
@@ -89,7 +95,15 @@ function CountrySearchField({
         className="w-full border border-zinc-700 bg-black px-4 py-3 text-white outline-none placeholder:text-zinc-600 focus:border-[#E00024]"
       />
       <datalist id={`${id}-options`}>
-        {options.map((option) => <option key={option.code} value={option.label}>{option.code}</option>)}
+        {options.flatMap((option) => {
+          const englishLabel = getCountryName(option.code, 'en');
+          return [
+            <option key={`${option.code}-localized`} value={option.label}>{option.code}</option>,
+            ...(englishLabel && englishLabel !== option.label
+              ? [<option key={`${option.code}-english`} value={englishLabel}>{option.code}</option>]
+              : []),
+          ];
+        })}
       </datalist>
     </label>
   );
