@@ -333,6 +333,9 @@ export default function AdminFightersPage() {
                 )}
               </div>
               <div className="mt-3 pt-3 border-t border-zinc-100 flex flex-wrap gap-4">
+                <Link href={`/admin/fighters/${fighter.id}/edit`} className="text-xs font-bold text-[#C0001E] hover:underline">
+                  {t('admin.fighters.editProfile')}
+                </Link>
                 {fighter.verified ? (
                   <button onClick={() => setConfirm({ fighterId: fighter.id, action: 'unverify' })} className="text-xs font-medium text-zinc-500 hover:underline">{t('admin.fighters.unverify')}</button>
                 ) : (
@@ -458,6 +461,12 @@ export default function AdminFightersPage() {
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
                     <div className="flex items-center gap-3">
+                      <Link
+                        href={`/admin/fighters/${fighter.id}/edit`}
+                        className="text-xs font-bold text-[#C0001E] hover:underline"
+                      >
+                        {t('admin.fighters.editProfile')}
+                      </Link>
                       {(missingFieldsByFighterId.get(fighter.id) ?? []).length > 0 && (
                         <button
                           type="button"
